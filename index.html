@@ -37,6 +37,7 @@
 <div class="result"><small>生猪仓单总量（手）</small><b id="lhReceipt">—</b></div>
 <div class="result"><small>仓单日增减（手）</small><b id="lhReceiptChange">—</b></div>
 </div>
+<details class="bubble-fold"><summary>大商所生猪仓单分库明细（查看来源日期）</summary><div style="overflow:auto"><table class="table"><thead><tr><th>仓库/分库</th><th>昨日仓单（手）</th><th>今日仓单（手）</th><th>增减（手）</th></tr></thead><tbody id="receiptRows"><tr><td colspan="4" class="muted">等待仓单数据</td></tr></tbody></table></div></details>
 <details class="bubble-fold"><summary>产业影响权重 · 动态气泡图（点击展开/收起）</summary><p class="note">圆越大代表本看板模型设定的影响权重越高；颜色仅表示指标自身近期数值方向，不直接等于利多或利空。橙色=上涨，绿色=下降，蓝色=持平/变化不足。</p><div id="industryBubbles" class="industry-bubbles"><div class="muted">等待产业数据</div></div></details><h3 style="margin:18px 0 8px">产业指标历史走势</h3><p class="note">按各指标实际发布日期绘制；不同指标单位不同，分图展示，不做跨指标数值比较。</p><div id="industryCharts" class="industry-charts"><div class="muted">等待产业历史数据</div></div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>产业指标</th><th>最新数据日期</th><th>最新读数</th><th>较上一期变化</th><th>数据状态</th></tr></thead><tbody id="fundRows"><tr><td colspan="5" class="muted">等待产业数据</td></tr></tbody></table></div>
 <p class="note" id="fundNote">数据源及更新日期读取中。</p>
 </section>
@@ -173,6 +174,9 @@ async function loadFundamentals(){
   byId("spotMean").textContent=okStatus(spot.status)&&spot.latest_yuan_per_ton!=null?fmt(spot.latest_yuan_per_ton)+" 元/吨 · "+(spot.latest_date||"日期未知")+(spot.status==="stale"?"（旧）":""):"暂不可用";
   byId("lhReceipt").textContent=okStatus(receipt.status)&&receipt.today_total!=null?fmt(receipt.today_total)+" 手":"暂不可用";
   byId("lhReceiptChange").textContent=receipt.change_total!=null?(Number(receipt.change_total)>=0?"+":"")+fmt(receipt.change_total)+" 手":"日增减无可核实数据";
+  const receiptRows=Array.isArray(receipt.rows)?receipt.rows:[];
+  const pickReceipt=(row,part)=>{const entry=Object.entries(row||{}).find(([k])=>part==="prev"?String(k).includes("昨日仓单量"):part==="today"?String(k).includes("今日仓单量")||String(k)==="仓单":String(k).includes("增减"));return entry?entry[1]:null};
+  byId("receiptRows").innerHTML=receiptRows.length?receiptRows.map(row=>"<tr><td>"+esc(row["仓库/分库"]||row["仓库"]||row["品种"]||row["品种名称"]||row["主力合约"]||"—")+"</td><td>"+fmt(pickReceipt(row,"prev"))+"</td><td>"+fmt(pickReceipt(row,"today"))+"</td><td>"+fmt(pickReceipt(row,"change"))+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>暂无可核实的分库明细；仓单总量仍以日报合计为准。</td></tr>";
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const valueKeys=item=>Object.keys(item.latest||{}).filter(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&item.latest[k]!=null&&Number.isFinite(Number(item.latest[k])));
   const rows=Object.entries(series).map(([name,item])=>{
