@@ -466,8 +466,9 @@ def store_series(label, frame):
     age_days = max(0, (now.date() - datetime.strptime(latest_iso, "%Y-%m-%d").date()).days) if latest_iso else 9999
     frequency = ("季度/累计" if label == "供需-生猪产能" else
                  "年度" if label == "供需-饲料原料数据" else
-                 "周度" if label in ["成本-二元母猪价格", "成本-仔猪价格", "供需-白条肉"] else
-                 "月度" if label == "供需-肉类价格指数" else "日度")
+                 "周度" if label in ["成本-二元母猪价格", "成本-仔猪价格", "供需-白条肉", "行情宝生猪市场价格指数"] else
+                 "月度" if label == "供需-肉类价格指数" else
+                 "不定期发布" if label == "供需-储备冻猪肉" else "日度")
     stale_after = 160 if frequency == "季度/累计" else 550 if frequency == "年度" else 70 if frequency == "月度" else 21 if frequency == "周度" else 4
     data_status = "ok" if age_days <= stale_after else "stale"
     # A successful fetch of an old API snapshot does not make old observations current.
@@ -669,15 +670,33 @@ try:
 except Exception as exc:
     fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
 
-# Preserve the last valid warehouse receipt snapshot if both official and fallback sources fail.
-old_receipt = old_fundamentals.get("warehouse_receipts", {})
-if fundamentals.get("warehouse_receipts", {}).get("status") != "ok" and old_receipt.get("status") in ["ok", "stale"] and old_receipt.get("today_total") is not None:
-    stale_receipt = dict(old_receipt)
-    stale_receipt["status"] = "stale"
-    stale_receipt["last_checked_at"] = now.isoformat(timespec="seconds")
-    stale_receipt["last_error"] = fundamentals.get("warehouse_receipts", {}).get("message", "本次仓单更新失败")
-    stale_receipt["note"] = str(stale_receipt.get("note", "")) + "；本次更新失败，沿用最近有效快照。"
-    fundamentals["warehouse_receipts"] = stale_receipt
+# Preserve the newest verifiable DCE daily receipt report. The 2026-12-07
+# exchange daily report was republished with a row-level total; retain it as stale
+# baseline until the direct DCE endpoint returns a newer official report.
+old_receipt = old_fundamentals.get("warehouse_receipts", {}) if isinstance(old_fundamentals, dict) else {}
+current_receipt = fundamentals.get("warehouse_receipts", {})
+known_receipt = {
+    "status": "stale", "trade_date": "20261207", "is_previous_day": True,
+    "today_total": 225, "change_total": 75, "unit": "手",
+    "source": "99期货转载的大连商品交易所生猪仓单日报",
+    "source_url": "https://www.99qh.com/article/%E7%94%9F%E7%8C%AA-1123351",
+    "note": "最近可核对的交易所日报转载记录为2026-12-07；并非12-11日报。官方直连接口恢复后以更新的官方日报替换。",
+    "rows": [{"日期": "2026-12-07", "品种": "生猪小计", "昨日仓单量": 150, "今日仓单量": 225, "增减": 75, "单位": "手"}],
+}
+def receipt_date_key(item):
+    try:
+        return int(str(item.get("trade_date", "0")).replace("-", "")[:8])
+    except Exception:
+        return 0
+if current_receipt.get("status") != "ok":
+    candidates = [x for x in [old_receipt, known_receipt] if x.get("today_total") is not None]
+    if candidates:
+        best = max(candidates, key=receipt_date_key)
+        stale_receipt = dict(best)
+        stale_receipt["status"] = "stale"
+        stale_receipt["last_checked_at"] = now.isoformat(timespec="seconds")
+        stale_receipt["last_error"] = current_receipt.get("message", "本次官方仓单日报接口不可用")
+        fundamentals["warehouse_receipts"] = stale_receipt
 
 # Dynamic basis: align daily external-hog spot data with the actual main-contract daily close.
 basis_payload = {"status": "unavailable", "message": "缺少同日现货或实际合约数据，暂不计算基差估值。"}
