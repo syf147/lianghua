@@ -1,0 +1,36 @@
+{
+  "source": "AKShare 生猪产业数据接口；数据项保留各自原始日期和口径",
+  "updated_at": "2026-12-13T16:17:15+08:00",
+  "status": "partial",
+  "spot": {
+    "status": "unavailable",
+    "message": "futures_pig_rank 已在 1.7.23 更名为 futures_hog_cost，请改用 ak.futures_hog_cost；参数与返回的列也可能有调整，用 ak.interface_info(\"futures_hog_cost\") 查看。完整对照见 https://akshare.akfamily.xyz/changelog.html#changelog-rename"
+  },
+  "warehouse_receipts": {
+    "status": "unavailable",
+    "trade_date": "20261211",
+    "message": "API Error: 大连商品交易所网站（dce.com.cn）对程序访问启用了反爬虫验证，请求被拒绝（HTTP 412），大商所相关接口暂时无法获取数据。大商所合约的成交持仓排名可改用 ak.futures_hold_pos_sina(symbol=\"多单持仓\", contract=\"M2701\", date=\"20261104\")，按单个合约查询。 (Status code: 412)"
+  },
+  "series": {
+    "猪粮比价": {
+      "status": "unavailable",
+      "message": "futures_pig_info 已在 1.7.23 更名为 futures_hog_core，请改用 ak.futures_hog_core；参数与返回的列也可能有调整，用 ak.interface_info(\"futures_hog_core\") 查看。完整对照见 https://akshare.akfamily.xyz/changelog.html#c"
+    },
+    "生猪产能数据": {
+      "status": "unavailable",
+      "message": "futures_pig_info 已在 1.7.23 更名为 futures_hog_core，请改用 ak.futures_hog_core；参数与返回的列也可能有调整，用 ak.interface_info(\"futures_hog_core\") 查看。完整对照见 https://akshare.akfamily.xyz/changelog.html#c"
+    },
+    "仔猪价格": {
+      "status": "unavailable",
+      "message": "futures_pig_info 已在 1.7.23 更名为 futures_hog_core，请改用 ak.futures_hog_core；参数与返回的列也可能有调整，用 ak.interface_info(\"futures_hog_core\") 查看。完整对照见 https://akshare.akfamily.xyz/changelog.html#c"
+    },
+    "饲料原料数据": {
+      "status": "unavailable",
+      "message": "futures_pig_info 已在 1.7.23 更名为 futures_hog_core，请改用 ak.futures_hog_core；参数与返回的列也可能有调整，用 ak.interface_info(\"futures_hog_core\") 查看。完整对照见 https://akshare.akfamily.xyz/changelog.html#c"
+    },
+    "猪肉批发价": {
+      "status": "unavailable",
+      "message": "futures_pig_info 已在 1.7.23 更名为 futures_hog_core，请改用 ak.futures_hog_core；参数与返回的列也可能有调整，用 ak.interface_info(\"futures_hog_core\") 查看。完整对照见 https://akshare.akfamily.xyz/changelog.html#c"
+    }
+  }
+}
