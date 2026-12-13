@@ -3628,7 +3628,7 @@
           "value": 26.77
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_cost（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "成本-仔猪价格": {
@@ -5113,7 +5113,7 @@
           "value": 21.75
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_cost（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-猪粮比价": {
@@ -6729,7 +6729,7 @@
           "玉米播种面积": 44740.7
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-储备冻猪肉": {
@@ -7266,7 +7266,7 @@
           "value": 0.85
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-猪肉批发价": {
@@ -7651,7 +7651,7 @@
           "value": 16.3
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-白条肉": {
@@ -9880,7 +9880,7 @@
           "同比": -18.1
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-育肥猪": {
@@ -11365,7 +11365,7 @@
           "benzhou": 3.36
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-肉类价格指数": {
@@ -11806,7 +11806,7 @@
           "value": 125
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "行情宝生猪市场价格指数": {
