@@ -1,5 +1,8 @@
 import json
 import math
+import re
+import html
+import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -494,6 +497,83 @@ try:
     store_series("行情宝生猪市场价格指数", hog_index_df)
 except Exception as exc:
     mark_series_failure("行情宝生猪市场价格指数", exc)
+
+# Fallback daily market reference from CPCTI national benchmark page.
+# It is a third-party national snapshot, not a delivery-location spot quote.
+try:
+    req = urllib.request.Request(
+        "https://www.cpcti.com/province/0/city/0.html",
+        headers={"User-Agent": "Mozilla/5.0 (compatible; LHResearch/1.0)"}
+    )
+    with urllib.request.urlopen(req, timeout=20) as response:
+        page = response.read().decode("utf-8", errors="ignore")
+    visible = html.unescape(re.sub(r"<[^>]+>", " ", page))
+    visible = re.sub(r"\s+", " ", visible)
+    date_match = re.search(r"行情更新时间\s*[:：]\s*(\d{4})年(\d{1,2})月(\d{1,2})日", visible)
+    snapshot_date = (f"{date_match.group(1)}-{int(date_match.group(2)):02d}-{int(date_match.group(3)):02d}"
+                     if date_match else None)
+    patterns = {
+        "外三元生猪价格": (r"生猪\s*[（(]\s*外三元\s*[）)]\s*([\d,.]+)\s*元/公斤", "元/公斤"),
+        "成本-玉米": (r"玉米\s*[（(]\s*14%水份\s*[）)]\s*([\d,.]+)\s*元/吨", "元/吨"),
+        "成本-豆粕": (r"豆粕\s*[（(]\s*43%蛋白\s*[）)]\s*([\d,.]+)\s*元/吨", "元/吨"),
+        "供需-猪粮比价": (r"猪粮比\s*([\d.]+)\s*:\s*1", "倍"),
+    }
+    def upsert_daily_snapshot(label, value, unit, source_date):
+        if not source_date:
+            return
+        old_item = fundamentals["series"].get(label, {})
+        rows_by_date = {}
+        for row in old_item.get("rows", []):
+            old_date = str(row.get("date", row.get("日期", "")))[:10]
+            if old_date:
+                rows_by_date[old_date] = row
+        rows_by_date[source_date] = {"date": source_date, "value": value}
+        merged = [rows_by_date[d] for d in sorted(rows_by_date)][-365:]
+        prev = merged[-2] if len(merged) > 1 else {}
+        prev_value = prev.get("value")
+        changes = {}
+        if prev_value is not None and float(prev_value) != 0:
+            changes["value"] = {
+                "previous_value": float(prev_value),
+                "change": round(value - float(prev_value), 4),
+                "change_pct": round((value / float(prev_value) - 1) * 100, 4)
+            }
+        fundamentals["series"][label] = {
+            "status": "ok", "source": source_name, "units": {"value": unit},
+            "latest_date": source_date, "previous_date": prev.get("date"),
+            "latest": {"date": source_date, "value": value},
+            "changes": changes, "rows": merged,
+            "last_checked_at": now.isoformat(timespec="seconds")
+        }
+        fundamentals["fetch_status"][label] = {
+            "checked_at": now.isoformat(timespec="seconds"),
+            "status": "ok", "source": source_name
+        }
+    source_name = "正大猪博士全国基准行情（第三方日度参考）"
+    if snapshot_date:
+        for label, (pattern, unit) in patterns.items():
+            match = re.search(pattern, visible)
+            if match:
+                value = float(match.group(1).replace(",", ""))
+                upsert_daily_snapshot(label, value, unit, snapshot_date)
+        hog_item = fundamentals["series"].get("外三元生猪价格", {})
+        hog_latest = hog_item.get("latest", {})
+        hog_value = hog_latest.get("value")
+        if hog_value is not None and hog_item.get("latest_date") == snapshot_date:
+            recent = [float(row["value"]) for row in hog_item.get("rows", [])[-7:] if row.get("value") is not None]
+            fundamentals["spot"] = {
+                "status": "ok", "source": source_name,
+                "latest_date": snapshot_date,
+                "latest_yuan_per_kg": round(float(hog_value), 4),
+                "latest_yuan_per_ton": round(float(hog_value) * 1000, 2),
+                "mean_7d_yuan_per_ton": round(sum(recent) / len(recent) * 1000, 2) if recent else None,
+                "median_7d_yuan_per_ton": round(float(pd.Series(recent).median()) * 1000, 2) if recent else None,
+                "last_checked_at": now.isoformat(timespec="seconds"),
+                "note": "第三方全国基准日度参考价，非指定交割地区交割品现货报价；地区、品级与交割标准存在差异。"
+            }
+        print(f"备用全国行情源已读取：{snapshot_date}；匹配指标 {sum(1 for label in patterns if fundamentals['series'].get(label, {}).get('latest_date') == snapshot_date)} 项")
+except Exception as exc:
+    print(f"备用全国行情源获取失败：{str(exc)[:240]}")
 
 # DCE warehouse receipt data. If today's report is not published or blocked,
 # fall back to the most recent available prior trading-day report and retain its date.
