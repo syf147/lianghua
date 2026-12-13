@@ -17016,14 +17016,16 @@
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-二元母猪价格": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=1&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015f510>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=1&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015f510>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "成本-仔猪价格": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=2&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b0169350>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=2&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b0169350>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "供需-猪粮比价": {
       "checked_at": "2026-12-13T17:08:03+08:00",
@@ -17031,39 +17033,45 @@
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "供需-生猪产能": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=7&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015f490>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T18:00:00+08:00",
+      "status": "ok",
+      "source": "国家统计局2026年前三季度畜牧业生产数据（2026-10-20发布）"
     },
     "供需-饲料原料数据": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=5&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015d5d0>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=5&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015d5d0>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "供需-储备冻猪肉": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=4&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015b410>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=4&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b015b410>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "供需-猪肉批发价": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=3&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b0159f10>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=3&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b0159f10>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "供需-白条肉": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=6&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b016b790>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=6&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b016b790>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "供需-育肥猪": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=9&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b017d510>, 'Connection to xt.y"
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=9&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b017d510>, 'Connection to xt.y",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "供需-肉类价格指数": {
-      "checked_at": "2026-12-13T17:08:03+08:00",
+      "checked_at": "2026-12-13T18:00:00+08:00",
       "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=10&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b016b550>, 'Connection to xt."
+      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=10&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b016b550>, 'Connection to xt.",
+      "note": "本次核查发现最新观测日期较旧，保留原始数据并明确标注。"
     },
     "行情宝生猪市场价格指数": {
       "checked_at": "2026-12-13T17:08:03+08:00",
@@ -17077,10 +17085,10 @@
   },
   "summary": {
     "series_total": 14,
-    "ok": 5,
-    "stale": 9,
+    "ok": 6,
+    "stale": 8,
     "unavailable": 0,
-    "warehouse_receipts": "ok",
+    "warehouse_receipts": "stale",
     "spot": "ok"
   }
 }
