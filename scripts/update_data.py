@@ -163,7 +163,7 @@ main_payload = {
     "contracts": [],
 }
 try:
-    ladder = ak.futures_zh_realtime_sina(symbol="LH")
+    ladder = ak.futures_zh_realtime_sina(symbol="lh")
     ladder_rows = []
     if isinstance(ladder, pd.DataFrame) and not ladder.empty:
         for _, row in ladder.iterrows():
