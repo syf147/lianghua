@@ -566,8 +566,8 @@ try:
                 "latest_date": snapshot_date,
                 "latest_yuan_per_kg": round(float(hog_value), 4),
                 "latest_yuan_per_ton": round(float(hog_value) * 1000, 2),
-                "mean_7d_yuan_per_ton": round(sum(recent) / len(recent) * 1000, 2) if recent else None,
-                "median_7d_yuan_per_ton": round(float(pd.Series(recent).median()) * 1000, 2) if recent else None,
+                "mean_7d_yuan_per_ton": None,
+                "median_7d_yuan_per_ton": None,
                 "last_checked_at": now.isoformat(timespec="seconds"),
                 "note": "第三方全国基准日度参考价，非指定交割地区交割品现货报价；地区、品级与交割标准存在差异。"
             }
