@@ -279,10 +279,30 @@ def store_series(label, frame):
         return None
     series_rows = [{str(k): clean(v) for k, v in row.items()} for row in frame.tail(180).to_dict(orient="records")]
     date_col = next((k for k in ["date", "日期", "周期"] if k in frame.columns), None)
+    latest_row = series_rows[-1]
+    previous_row = series_rows[-2] if len(series_rows) > 1 else {}
+    changes = {}
+    for key, latest_value in latest_row.items():
+        if key in ["date", "日期", "时间", "日期时间", "周期"] or latest_value is None:
+            continue
+        previous_value = previous_row.get(key)
+        try:
+            current_number = float(latest_value)
+            previous_number = float(previous_value)
+            if math.isfinite(current_number) and math.isfinite(previous_number) and previous_number != 0:
+                changes[str(key)] = {
+                    "previous_value": previous_number,
+                    "change": round(current_number - previous_number, 6),
+                    "change_pct": round((current_number / previous_number - 1) * 100, 4),
+                }
+        except (TypeError, ValueError):
+            continue
     fundamentals["series"][label] = {
         "status": "ok",
         "latest_date": str(frame.iloc[-1][date_col])[:10] if date_col else None,
-        "latest": series_rows[-1],
+        "previous_date": str(frame.iloc[-2][date_col])[:10] if date_col and len(frame) > 1 else None,
+        "latest": latest_row,
+        "changes": changes,
         "rows": series_rows,
     }
     return series_rows
@@ -332,34 +352,53 @@ try:
 except Exception as exc:
     fundamentals["series"]["行情宝生猪市场价格指数"] = {"status": "unavailable", "message": str(exc)[:180]}
 
-# DCE warehouse receipt data. DCE currently rejects some automated requests (HTTP 412);
-# keep the status explicit rather than inferring a zero receipt balance.
+# DCE warehouse receipt data. If today's report is not published or blocked,
+# fall back to the most recent available prior trading-day report and retain its date.
 try:
-    receipt_df = None
     receipt_fn = getattr(ak, "futures_warehouse_receipt_dce", None)
+    last_error = None
+    receipt_found = False
     if callable(receipt_fn):
-        receipt_result = receipt_fn(date=latest_date)
-    else:
-        receipt_result = None
-    if isinstance(receipt_result, dict):
-        matches = [v for k, v in receipt_result.items() if "生猪" in str(k) or "LH" in str(k).upper()]
-        receipt_df = pd.concat([v for v in matches if isinstance(v, pd.DataFrame)], ignore_index=True) if matches else None
-    elif isinstance(receipt_result, pd.DataFrame):
-        receipt_df = receipt_result
-        name_col = next((k for k in ["品种名称", "品种", "品种代码"] if k in receipt_df.columns), None)
-        if name_col:
-            receipt_df = receipt_df[receipt_df[name_col].astype(str).str.contains("生猪|LH", case=False, na=False)]
-    if isinstance(receipt_df, pd.DataFrame) and not receipt_df.empty:
-        receipt_rows = [{str(k): clean(v) for k, v in row.items()} for row in receipt_df.to_dict(orient="records")]
-        detail_rows = [row for row in receipt_rows if not any("小计" in str(v) or "总计" in str(v) for v in row.values())]
-        today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
-        change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
+        base_date = datetime.strptime(latest_date, "%Y%m%d").date()
+        candidate_dates = [base_date - timedelta(days=offset) for offset in range(0, 11)]
+        candidate_dates = [d for d in candidate_dates if d.weekday() < 5]
+        for candidate in candidate_dates:
+            candidate_text = candidate.strftime("%Y%m%d")
+            try:
+                receipt_result = receipt_fn(date=candidate_text)
+                receipt_df = None
+                if isinstance(receipt_result, dict):
+                    matches = [v for k, v in receipt_result.items() if "生猪" in str(k) or "LH" in str(k).upper()]
+                    receipt_df = pd.concat([v for v in matches if isinstance(v, pd.DataFrame)], ignore_index=True) if matches else None
+                elif isinstance(receipt_result, pd.DataFrame):
+                    receipt_df = receipt_result
+                    name_col = next((k for k in ["品种名称", "品种", "品种代码"] if k in receipt_df.columns), None)
+                    if name_col:
+                        receipt_df = receipt_df[receipt_df[name_col].astype(str).str.contains("生猪|LH", case=False, na=False)]
+                if isinstance(receipt_df, pd.DataFrame) and not receipt_df.empty:
+                    receipt_rows = [{str(k): clean(v) for k, v in row.items()} for row in receipt_df.to_dict(orient="records")]
+                    detail_rows = [row for row in receipt_rows if not any("小计" in str(v) or "总计" in str(v) for v in row.values())]
+                    today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
+                    change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
+                    fundamentals["warehouse_receipts"] = {
+                        "status": "ok",
+                        "trade_date": candidate_text,
+                        "is_previous_day": candidate_text != latest_date,
+                        "source": "大连商品交易所仓单日报（AKShare接口）",
+                        "today_total": sum(float(row[today_key]) for row in detail_rows if today_key and row.get(today_key) is not None),
+                        "change_total": sum(float(row[change_key]) for row in detail_rows if change_key and row.get(change_key) is not None),
+                        "unit": "按交易所原始字段口径；以原始行展示为准",
+                        "rows": receipt_rows,
+                    }
+                    receipt_found = True
+                    break
+            except Exception as exc:
+                last_error = exc
+    if not receipt_found:
         fundamentals["warehouse_receipts"] = {
-            "status": "ok", "trade_date": latest_date,
-            "source": "大连商品交易所仓单日报（AKShare接口）",
-            "today_total": sum(float(row[today_key]) for row in detail_rows if today_key and row.get(today_key) is not None),
-            "change_total": sum(float(row[change_key]) for row in detail_rows if change_key and row.get(change_key) is not None),
-            "unit": "按交易所原始字段口径；以原始行展示为准", "rows": receipt_rows,
+            "status": "unavailable",
+            "trade_date": latest_date,
+            "message": "最近可查询的历史仓单日报仍不可用：" + (str(last_error)[:200] if last_error else "接口未提供"),
         }
 except Exception as exc:
     fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
