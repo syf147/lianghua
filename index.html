@@ -196,7 +196,7 @@ async function loadMainContract(){
    evaluateMarket();
    byId("basisComment").textContent="自动动态基差模型已更新："+autoBasis.trade_date+"；匹配样本 "+autoBasis.matched_days+" 日；当前基差 "+fmt(autoBasis.current_basis_yuan_per_ton)+" 元/吨；20日预期基差中位数 "+fmt(autoBasis.expected_basis_20d_median_yuan_per_ton)+" 元/吨；估值偏离 "+fmt(autoBasis.valuation_gap_yuan_per_ton)+" 元/吨；基差Z分数 "+fmt(autoBasis.basis_zscore_20d)+"。注意：外三元全国参考价不等同指定交割地交割品现货价。";
   }else{
-   byId("basisComment").textContent="自动基差数据暂不可用："+(autoBasis.message||"现货与实际合约历史日期未能匹配")；
+   byId("basisComment").textContent="自动基差数据暂不可用："+(autoBasis.message||"现货与实际合约历史日期未能匹配");
   }
   if(byId("contract")&&byId("contract").value===code)byId("manualDate").value=byId("manualDate").value||last.date.slice(0,4)+"-"+last.date.slice(4,6)+"-"+last.date.slice(6,8);
   const ladder=j.contracts||[];
