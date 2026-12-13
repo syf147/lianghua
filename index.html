@@ -37,7 +37,7 @@
 
 </div>
 
-</div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>产业指标</th><th>最新数据日期</th><th>最新读数</th><th>较上一期变化</th><th>数据状态</th></tr></thead><tbody id="fundRows"><tr><td colspan="5" class="muted">等待产业数据</td></tr></tbody></table></div>
+<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>产业指标</th><th>最新数据日期</th><th>最新读数</th><th>较上一期变化</th><th>数据状态</th></tr></thead><tbody id="fundRows"><tr><td colspan="5" class="muted">等待产业数据</td></tr></tbody></table></div>
 <p class="note">定价参考规则：仅使用有实际读数且通过数据有效性检查的指标；数据缺失、未发布或已剔除的指标不参与计算，不以0或旧值补齐。产业指标表仅展示保留项目，不再绘制产业历史图或权重气泡图。</p>
 <p class="note" id="fundNote">数据源及更新日期读取中。</p>
 </section>
@@ -61,8 +61,6 @@
 <div class="field"><label for="spotPrice">现货价（元/吨）</label><input id="spotPrice" type="number" step="1" placeholder="录入同口径地区现货价"></div>
 <div class="field"><label for="spotRegion">现货地区/口径</label><input id="spotRegion" type="text" placeholder="例如：全国均价/河南外三元"></div>
 <div class="field"><label for="expectedBasis">历史/预期基差（元/吨）</label><input id="expectedBasis" type="number" step="1" placeholder="同地区、同交割月份参考值"></div>
-<div class="field"><label for="receipt">交易所仓单（张）</label><input id="receipt" type="number" step="1" placeholder="没有数据可留空"></div>
-<div class="field"><label for="receiptChange">仓单日变化（张）</label><input id="receiptChange" type="number" step="1" placeholder="增加填正数，减少填负数"></div>
 <div class="field"><label for="fundamental">供需状态</label><select id="fundamental"><option value="0">暂不判断/数据缺失</option><option value="2">供应偏紧、需求改善</option><option value="1">供应略紧</option><option value="-1">供应宽松</option><option value="-2">供应压力大、需求走弱</option></select></div>
 <div class="field"><label for="manualDate">上述补充数据日期</label><input id="manualDate" type="date"></div>
 </div>
