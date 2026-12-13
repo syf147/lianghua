@@ -1,7 +1,7 @@
 {
   "source": "大连商品交易所会员持仓排名（通过 AKShare 尝试获取）",
   "trade_date": "20261211",
-  "updated_at": "2026-12-13T15:51:09+08:00",
+  "updated_at": "2026-12-13T15:51:38+08:00",
   "status": "unavailable",
   "message": "会员持仓接口暂不可用：HTTPConnectionPool(host='portal.dce.com.cn', port=80): Max retries exceeded with url: /publicweb/quotesdata/memberDealPosiQuotes.html?memberDealPosiQuotes.variety=lh&memberDealPosiQuotes.trade_type=0&year=2026&month=11&day=11&contract.contract_id=all&contract.variety_id=lh&contract= (Caused by NameR",
   "rows": []
