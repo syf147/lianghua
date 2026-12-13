@@ -17,7 +17,7 @@
 @media(max-width:760px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.resultgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.formgrid,.resultgrid{grid-template-columns:1fr}}
 .bubble-fold{margin-top:14px;border:1px solid #263954;border-radius:12px;padding:10px 14px;background:#0d192b}.bubble-fold summary{cursor:pointer;font-weight:650;color:#b9d4ff}.spread-table{margin-top:10px}.industry-bubbles{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:18px 10px;border:1px solid #263954;border-radius:16px;background:radial-gradient(circle at center,#14253c,#0b1422);min-height:190px}.industry-bubble{width:var(--bubble-size);height:var(--bubble-size);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);animation:bubbleDrift 5.5s ease-in-out infinite;overflow:hidden}.industry-bubble.up{background:radial-gradient(circle at 35% 25%,rgba(255,193,107,.6),rgba(70,40,28,.8))}.industry-bubble.down{background:radial-gradient(circle at 35% 25%,rgba(75,211,169,.55),rgba(20,55,56,.85))}.industry-bubble.flat{background:radial-gradient(circle at 35% 25%,rgba(111,160,255,.5),rgba(22,37,67,.85))}.industry-bubble .bubble-name{font-size:12px;font-weight:650}.industry-bubble .bubble-weight{font-size:19px;margin:4px 0}.industry-bubble .bubble-change{font-size:11px}@keyframes bubbleDrift{0%,100%{translate:0 0}50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.industry-bubble{animation:none}}</style></head><body><header><h1>LH 生猪期货短线研究终端</h1><p>实际主力交割合约 · LH0连续序列辅助 · 历史日线自动更新 · 1—5个交易日观察周期</p></header><main>
-<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">更新</button></span></div><p class="note" id="refreshHelp">网页内更新通过独立安全代理触发后台任务；不会跳转到GitHub，也不会把密钥保存在浏览器。</p><div id="turnstileWidget" style="margin:8px 0"></div><p class="note" id="updateStatus">网页内更新接口配置状态：等待检查。</p>
+<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">更新</button></span></div><p class="note" id="refreshHelp">数据由后台每日自动抓取最近一个已完成交易日的历史数据；点击“更新”可重新读取网站当前发布的数据，不会跳转到GitHub。</p><p class="note" id="updateStatus">后台每日自动更新；点击“更新”可重新读取最新已发布数据。</p>
 <div id="notice" class="warn">正在读取自动更新的历史行情与实际合约数据。</div>
 <section class="hero-contract"><div><small>当前实际主力合约 · 大商所 LH</small><div class="main-code" id="mainContractCode">识别中…</div><span class="tag" id="mainContractTag">等待合约数据</span></div><div><small>实际合约收盘价</small><b id="mainContractPrice">—</b></div><div><small>当日涨跌</small><b id="mainContractChange">—</b></div><div><small>成交量 / 持仓量</small><b id="mainContractActivity">—</b></div><div><small>实际合约数据日期</small><b id="mainContractDate">—</b></div></section>
 <section class="panel section" id="fundamentalsPanel">
@@ -133,55 +133,23 @@ function dataFreshnessLabel(value){
  const days=Math.max(0,Math.floor((Date.now()-d.getTime())/86400000));
  return days>90?"数据较旧（"+days+"天）":days>30?"数据滞后（"+days+"天）":"较新（"+days+"天）";
 }
-const UPDATE_PROXY_URL="";
-const TURNSTILE_SITE_KEY="";
-function updateProxyBase(){return UPDATE_PROXY_URL.endsWith("/")?UPDATE_PROXY_URL.slice(0,-1):UPDATE_PROXY_URL;}
 function updateMessage(message){const el=byId("updateStatus");if(el)el.textContent=message}
-function initUpdateProxy(){
+async function refreshPageData(){
  const btn=byId("triggerUpdate");
- if(!UPDATE_PROXY_URL||!TURNSTILE_SITE_KEY){
-  updateMessage("网页内更新接口尚未完成一次性安全配置。请按仓库 worker/README.md 配置更新代理；未配置前，按钮不会跳转GitHub，也不会泄露密钥。");
-  if(btn)btn.textContent="更新";
-  return;
- }
- const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
- script.onload=()=>{if(window.turnstile){turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITE_KEY,callback:t=>{turnstileToken=t;updateMessage("安全验证已通过，可以直接在本页启动更新。");},"expired-callback":()=>{turnstileToken=null;updateMessage("验证已过期，请重新验证。");},"error-callback":()=>{turnstileToken=null;updateMessage("安全验证暂不可用，请刷新后重试。");}})}};
- script.onerror=()=>updateMessage("安全验证组件加载失败，请检查网络后刷新。");
- document.head.appendChild(script);
- if(btn)btn.textContent="更新";
-}
-async function pollUpdateStatus(after){
- const btn=byId("triggerUpdate"),started=Date.now();
+ if(btn)btn.disabled=true;
+ updateMessage("正在重新读取网站已发布的最新历史数据…");
  try{
-  const r=await fetch(updateProxyBase()+"/status?after="+encodeURIComponent(after)+"&ts="+Date.now(),{cache:"no-store"});
-  const j=await r.json();
-  if(!r.ok)throw Error(j.error||"读取更新状态失败");
-  if(j.status==="completed"){
-   if(j.conclusion==="success"){
-    updateMessage("后台更新成功，正在读取最新数据…");
-    await loadFundamentals();await load();
-    updateMessage("更新完成 · 数据已在本页刷新。请核对各指标实际发布日期。");
-   }else updateMessage("后台更新未成功："+(j.conclusion||"未知结果")+"；请检查数据源状态。");
-   if(btn)btn.disabled=false;
-   if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
-   turnstileToken=null;return;
-  }
-  if(Date.now()-started>12*60*1000){updateMessage("更新仍在运行；可稍后点击“检查更新状态”，不会重复启动任务。");if(btn)btn.disabled=false;return}
-  updateMessage(j.status==="pending"?"已提交，正在等待后台任务启动…":"后台正在抓取数据："+(j.status||"运行中"));
-  setTimeout(()=>pollUpdateStatus(after),5000);
- }catch(e){updateMessage("读取后台状态失败："+String(e.message||e));if(btn)btn.disabled=false}
+  await Promise.all([loadFundamentals(),load()]);
+  updateMessage("读取完成。页面已刷新到仓库当前发布的数据；实际最新交易日请以上方行情日期及各产业指标发布日期为准。后台数据由每日自动任务更新。");
+ }catch(e){
+  updateMessage("读取失败："+String(e.message||e)+"。请稍后重试。");
+ }finally{
+  if(btn)btn.disabled=false;
+ }
 }
 const updateBtn=byId("triggerUpdate");
-if(updateBtn)updateBtn.addEventListener("click",async()=>{
- if(!UPDATE_PROXY_URL||!TURNSTILE_SITE_KEY){updateMessage("尚未配置网页内安全更新接口。请先完成一次 Cloudflare Worker 与 Turnstile 配置；本按钮不会跳转GitHub。");return}
- if(!turnstileToken){updateMessage("请先完成上方安全验证。");return}
- updateBtn.disabled=true;updateMessage("正在向安全更新接口提交任务…");
- try{
-  const r=await fetch(updateProxyBase()+"/trigger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turnstileToken})});
-  const j=await r.json();if(!r.ok)throw Error(j.error||"未能启动后台更新");
-  turnstileToken=null;updateMessage("后台更新任务已接收，正在本页跟踪进度…");pollUpdateStatus(j.triggered_at);
- }catch(e){updateMessage("启动失败："+String(e.message||e));updateBtn.disabled=false;if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)}
-});
+if(updateBtn)updateBtn.addEventListener("click",refreshPageData);
+
 async function loadFundamentals(){
  try{
   const r=await fetch("./data/fundamentals.json?ts="+Date.now());if(!r.ok)throw Error("产业数据文件尚未生成");
@@ -275,7 +243,7 @@ function restoreInputs(){try{const s=JSON.parse(localStorage.getItem("lhUserInpu
 function saveInputs(){const s={};localIds.forEach(id=>{if(byId(id))s[id]=byId(id).value});localStorage.setItem("lhUserInputs",JSON.stringify(s));return s}
 function nval(id){const v=Number(byId(id).value);return byId(id).value.trim()!==""&&Number.isFinite(v)?v:null}
 function atr14(rows){if(rows.length<15)return null;let tr=[];for(let i=1;i<rows.length;i++){let h=Number(rows[i].high),l=Number(rows[i].low),pc=Number(rows[i-1].close);if([h,l,pc].every(Number.isFinite))tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)))}return tr.length<14?null:tr.slice(-14).reduce((a,b)=>a+b,0)/14}
-let currentRows=[];let currentModelScore=null,currentRSI=null,currentMainCode=null,currentMainClose=null;let currentContractHistories={},riskSpotRows=[],currentMainPayload=null;let turnstileToken=null,turnstileWidgetId=null;
+let currentRows=[];let currentModelScore=null,currentRSI=null,currentMainCode=null,currentMainClose=null;let currentContractHistories={},riskSpotRows=[],currentMainPayload=null;
 function medianRisk(values){const a=values.filter(Number.isFinite).slice().sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
 function setupRiskContractOptions(payload,mainCode){
  const sel=byId("riskContract");if(!sel)return;
@@ -389,5 +357,5 @@ function evaluateRisk(){
 localIds.forEach(id=>{if(byId(id))byId(id).addEventListener("change",()=>{saveInputs();evaluateRisk()})});
 restoreInputs();
 
-loadFundamentals();load();initUpdateProxy();window.addEventListener("resize",()=>load());
+loadFundamentals();load();window.addEventListener("resize",()=>load());
 </script></body></html>
