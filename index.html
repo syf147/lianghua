@@ -175,7 +175,7 @@ async function loadFundamentals(){
    const latest=item.latest||{},date=item.latest_date||"—";
    const values=Object.entries(latest).filter(([k,v])=>!["date","日期","时间","日期时间","周期"].includes(k)&&v!==null).slice(0,3).map(([k,v])=>k+"："+fmt(v)+" "+((item.units||{})[k]||"")).join("；")||"—";
    const changes=Object.entries(item.changes||{}).filter(([k,v])=>v&&v.change_pct!==null&&v.change_pct!==undefined).slice(0,3).map(([k,v])=>k+"："+(v.change_pct>0?"+":"")+fmt(v.change_pct)+"%（"+(v.change>0?"+":"")+fmt(v.change)+" "+((item.units||{})[k]||"")+"）").join("；")||"暂缺可比数据";
-   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+(item.status==="ok"?"正常 · "+dataFreshnessLabel(date):item.status==="stale"?"沿用旧数据 · "+dataFreshnessLabel(date):"暂不可用")+"</td></tr>";
+   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+(item.status==="ok"?"正常 · "+dataFreshnessLabel(date):item.status==="stale"?"沿用旧数据 · "+dataFreshnessLabel(date):"暂不可用")+(item.source?" · "+item.source:"")+"</td></tr>";
   });
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='5' class='muted'>暂无产业指标</td></tr>";
   const chartCards=Object.entries(j.series||{}).filter(([name,item])=>Array.isArray(item.rows)&&item.rows.length>2).map(([name,item])=>{
