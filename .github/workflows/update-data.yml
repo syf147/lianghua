@@ -13,7 +13,7 @@ permissions:
   contents: write
 concurrency:
   group: update-lh-data
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   update:
     runs-on: ubuntu-latest
