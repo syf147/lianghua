@@ -149,25 +149,48 @@ except Exception as exc:
 POSITIONS.write_text(json.dumps(position_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-# Actual DCE active/main contract, kept separate from LH0 continuous series.
+# Identify the actual active LH contract from the tradable-contract snapshot.
+# Main selection: highest open interest; use volume only when OI is unavailable.
 main_payload = {
-    "source": "新浪财经大商所主力合约识别 + 实际交割合约日线",
+    "source": "新浪财经 LH 全部可交易合约快照 + 单合约历史日线",
     "updated_at": now.isoformat(timespec="seconds"),
     "status": "unavailable",
-    "message": "未取得实际主力合约；LH0 连续价格不会替代实际合约。",
+    "message": "未取得有效实际主力合约；LH0 连续价格不会替代实际合约。",
     "trade_date": latest_date,
     "main_contract": None,
+    "selection_method": "可交易合约中持仓量最大；持仓量缺失时按成交量排序",
     "rows": [],
     "contracts": [],
 }
 try:
-    main_df = ak.futures_main_contract_sina(symbol="dce")
-    main_candidates = []
-    if isinstance(main_df, pd.DataFrame) and not main_df.empty:
-        col = "合约" if "合约" in main_df.columns else main_df.columns[0]
-        main_candidates = [str(x).upper() for x in main_df[col].dropna().tolist() if str(x).upper().startswith("LH")]
-    if main_candidates:
-        main_code = main_candidates[0]
+    ladder = ak.futures_zh_realtime_sina(symbol="LH")
+    ladder_rows = []
+    if isinstance(ladder, pd.DataFrame) and not ladder.empty:
+        for _, row in ladder.iterrows():
+            code = pick(row, ["symbol", "合约", "代码"])
+            if not code:
+                continue
+            code = str(code).upper()
+            if not code.startswith("LH") or code.endswith("0"):
+                continue
+            ladder_rows.append({
+                "contract": code,
+                "price": pick(row, ["trade", "current_price", "最新价"]),
+                "open": pick(row, ["open", "开盘价"]),
+                "high": pick(row, ["high", "最高价"]),
+                "low": pick(row, ["low", "最低价"]),
+                "volume": pick(row, ["volume", "成交量"]),
+                "hold": pick(row, ["position", "hold", "持仓量"]),
+                "change_pct": pick(row, ["changepercent", "涨跌幅"]),
+            })
+    ladder_rows.sort(key=lambda x: (
+        -(x["hold"] if x["hold"] is not None else -1),
+        -(x["volume"] if x["volume"] is not None else -1),
+        x["contract"],
+    ))
+    main_payload["contracts"] = ladder_rows
+    if ladder_rows:
+        main_code = ladder_rows[0]["contract"]
         contract_df = ak.futures_zh_daily_sina(symbol=main_code)
         if contract_df is not None and not contract_df.empty:
             contract_rows = []
@@ -192,35 +215,13 @@ try:
             if contract_rows:
                 main_payload.update({
                     "status": "ok",
-                    "message": "已识别新浪大商所主力合约，并获取该实际交割合约日线；请留意主力切换。",
+                    "message": "已按可交易合约持仓量识别当前主力，并获取该实际交割合约历史日线。",
                     "main_contract": main_code,
                     "trade_date": contract_rows[-1]["date"],
                     "rows": contract_rows[-500:],
                 })
-    try:
-        ladder = ak.futures_zh_realtime_sina(symbol="LH")
-        if isinstance(ladder, pd.DataFrame) and not ladder.empty:
-            ladder_rows = []
-            for _, row in ladder.iterrows():
-                code = pick(row, ["symbol", "合约", "代码"])
-                if not code:
-                    continue
-                ladder_rows.append({
-                    "contract": str(code).upper(),
-                    "price": pick(row, ["trade", "current_price", "最新价"]),
-                    "open": pick(row, ["open", "开盘价"]),
-                    "high": pick(row, ["high", "最高价"]),
-                    "low": pick(row, ["low", "最低价"]),
-                    "volume": pick(row, ["volume", "成交量"]),
-                    "hold": pick(row, ["position", "hold", "持仓量"]),
-                    "change_pct": pick(row, ["changepercent", "涨跌幅"]),
-                })
-            ladder_rows.sort(key=lambda x: (-(x["hold"] or 0), x["contract"]))
-            main_payload["contracts"] = ladder_rows
-    except Exception as ladder_exc:
-        main_payload["ladder_message"] = str(ladder_exc)[:240]
 except Exception as exc:
-    main_payload["message"] = "实际合约数据接口暂不可用：" + str(exc)[:300]
+    main_payload["message"] = "实际合约行情接口暂不可用：" + str(exc)[:300]
 
 (DATA / "main_contract.json").write_text(
     json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
