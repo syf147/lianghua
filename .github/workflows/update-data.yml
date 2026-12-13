@@ -11,8 +11,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency:
   group: update-lh-data
   cancel-in-progress: false
@@ -41,21 +39,3 @@ jobs:
             git commit -m "Update LH historical market data"
             git push
           fi
-
-  deploy:
-    needs: update
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout latest repository content
-        uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
