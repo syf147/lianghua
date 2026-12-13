@@ -1,6 +1,6 @@
 {
   "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
-  "updated_at": "2026-12-13T16:18:26+08:00",
+  "updated_at": "2026-12-13T16:20:05+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
@@ -4284,7 +4284,7 @@
     },
     "供需-生猪产能": {
       "status": "ok",
-      "latest_date": null,
+      "latest_date": "2025年10月",
       "latest": {
         "周期": "2025年10月",
         "能繁母猪存栏": 3990.0,
@@ -4451,7 +4451,7 @@
     },
     "供需-饲料原料数据": {
       "status": "ok",
-      "latest_date": null,
+      "latest_date": "2024",
       "latest": {
         "周期": "2024",
         "大豆进口金额": 5270000.0,
@@ -5447,7 +5447,7 @@
     },
     "供需-白条肉": {
       "status": "ok",
-      "latest_date": null,
+      "latest_date": "2026年第33周",
       "latest": {
         "周期": "2026年第33周",
         "白条肉平均出厂价格": 15.78,
