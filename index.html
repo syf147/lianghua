@@ -174,10 +174,10 @@ async function loadFundamentals(){
   byId("spotMean").textContent=okStatus(spot.status)&&spot.latest_yuan_per_ton!=null?fmt(spot.latest_yuan_per_ton)+" 元/吨 · "+(spot.latest_date||"日期未知")+(spot.status==="stale"?"（旧）":""):"暂不可用";
   byId("lhReceipt").textContent=okStatus(receipt.status)&&receipt.today_total!=null?fmt(receipt.today_total)+" 手":"暂不可用";
   byId("lhReceiptChange").textContent=receipt.change_total!=null?(Number(receipt.change_total)>=0?"+":"")+fmt(receipt.change_total)+" 手":"日增减无可核实数据";
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const receiptRows=Array.isArray(receipt.rows)?receipt.rows:[];
   const pickReceipt=(row,part)=>{const entry=Object.entries(row||{}).find(([k])=>part==="prev"?String(k).includes("昨日仓单量"):part==="today"?String(k).includes("今日仓单量")||String(k)==="仓单":String(k).includes("增减"));return entry?entry[1]:null};
   byId("receiptRows").innerHTML=receiptRows.length?receiptRows.map(row=>"<tr><td>"+esc(row["仓库/分库"]||row["仓库"]||row["品种"]||row["品种名称"]||row["主力合约"]||"—")+"</td><td>"+fmt(pickReceipt(row,"prev"))+"</td><td>"+fmt(pickReceipt(row,"today"))+"</td><td>"+fmt(pickReceipt(row,"change"))+"</td></tr>").join(""):"<tr><td colspan='4' class='muted'>暂无可核实的分库明细；仓单总量仍以日报合计为准。</td></tr>";
-  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const valueKeys=item=>Object.keys(item.latest||{}).filter(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&item.latest[k]!=null&&Number.isFinite(Number(item.latest[k])));
   const rows=Object.entries(series).map(([name,item])=>{
    const latest=item.latest||{},date=item.latest_date||"—",keys=valueKeys(item);
