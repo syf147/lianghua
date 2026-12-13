@@ -365,43 +365,78 @@ def mark_series_failure(label, exc):
         "error": message
     }
 
+def period_info(value):
+    """Return a sortable date key and ISO observation date for daily/weekly/monthly/quarterly/yearly labels."""
+    s = str(value or "").strip()
+    m = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})", s)
+    if m:
+        y, mo, day = map(int, m.groups())
+        return y * 10000 + mo * 100 + day, f"{y:04d}-{mo:02d}-{day:02d}"
+    m = re.match(r"^(\d{4})(\d{2})(\d{2})$", s)
+    if m:
+        y, mo, day = map(int, m.groups())
+        return y * 10000 + mo * 100 + day, f"{y:04d}-{mo:02d}-{day:02d}"
+    m = re.match(r"^(\d{4})年([一二三四])季度", s)
+    if m:
+        y = int(m.group(1))
+        q = {"一": 1, "二": 2, "三": 3, "四": 4}[m.group(2)]
+        mo, day = {1: (3, 31), 2: (6, 30), 3: (9, 30), 4: (12, 31)}[q]
+        return y * 10000 + mo * 100 + day, f"{y:04d}-{mo:02d}-{day:02d}"
+    m = re.match(r"^(\d{4})年第(\d{1,2})周", s)
+    if m:
+        y, week = int(m.group(1)), int(m.group(2))
+        d = datetime.fromisocalendar(y, min(max(week, 1), 52), 7).date()
+        return d.year * 10000 + d.month * 100 + d.day, d.isoformat()
+    m = re.match(r"^(\d{4})年(\d{1,2})月", s)
+    if m:
+        y, mo = int(m.group(1)), int(m.group(2))
+        import calendar
+        day = calendar.monthrange(y, mo)[1]
+        return y * 10000 + mo * 100 + day, f"{y:04d}-{mo:02d}-{day:02d}"
+    m = re.match(r"^(\d{4})$", s)
+    if m:
+        y = int(m.group(1))
+        return y * 10000 + 1231, f"{y:04d}-12-31"
+    return 0, ""
+
 def store_series(label, frame):
     if not isinstance(frame, pd.DataFrame) or frame.empty:
         mark_series_failure(label, "接口未返回记录")
         return None
     incoming = [{str(k): clean(v) for k, v in row.items()} for row in frame.to_dict(orient="records")]
-    date_col = next((k for k in ["date", "日期", "周期"] if k in frame.columns), None)
-    date_key = date_col or "date"
     previous_item = fundamentals["series"].get(label, {})
     merged_rows = {}
     for old_row in previous_item.get("rows", []):
-        old_date = str(old_row.get(date_key, old_row.get("date", old_row.get("日期", "")))).replace("-", "")[:10]
-        if old_date:
-            merged_rows[old_date] = old_row
+        raw_date = next((old_row.get(k) for k in ["date", "日期", "周期", "时间", "日期时间"] if old_row.get(k) not in (None, "")), "")
+        sort_key, iso_date = period_info(raw_date)
+        if iso_date:
+            merged_rows[iso_date] = old_row
     for new_row in incoming:
-        new_date = str(new_row.get(date_key, new_row.get("date", new_row.get("日期", "")))).replace("-", "")[:10]
-        if new_date:
-            prior = merged_rows.get(new_date, {})
-            merged_rows[new_date] = {k: (v if v is not None else prior.get(k)) for k, v in new_row.items()}
-    series_rows = [merged_rows[k] for k in sorted(merged_rows)][-365:]
+        raw_date = next((new_row.get(k) for k in ["date", "日期", "周期", "时间", "日期时间"] if new_row.get(k) not in (None, "")), "")
+        sort_key, iso_date = period_info(raw_date)
+        if iso_date:
+            prior = merged_rows.get(iso_date, {})
+            merged_rows[iso_date] = {k: (v if v is not None else prior.get(k)) for k, v in new_row.items()}
+    sorted_dates = sorted(merged_rows, key=lambda d: period_info(d)[0])
+    series_rows = [merged_rows[d] for d in sorted_dates][-365:]
     if not series_rows:
         mark_series_failure(label, "接口返回记录但没有可识别日期")
         return None
     latest_row = dict(series_rows[-1])
     previous_row = series_rows[-2] if len(series_rows) > 1 else {}
+    raw_latest_date = next((latest_row.get(k) for k in ["date", "日期", "周期", "时间", "日期时间"] if latest_row.get(k) not in (None, "")), "")
+    raw_previous_date = next((previous_row.get(k) for k in ["date", "日期", "周期", "时间", "日期时间"] if previous_row.get(k) not in (None, "")), "")
+    latest_sort, latest_iso = period_info(raw_latest_date)
+    _, previous_iso = period_info(raw_previous_date)
     changes = {}
     for key, latest_value in list(latest_row.items()):
         if key in ["date", "日期", "时间", "日期时间", "周期"] or latest_value is None:
             continue
         previous_value = previous_row.get(key)
         try:
-            current_number = float(latest_value)
-            previous_number = float(previous_value)
+            current_number, previous_number = float(latest_value), float(previous_value)
             if not math.isfinite(current_number) or not math.isfinite(previous_number):
                 continue
-            # Some industry endpoints encode "not disclosed this period" as 0.
-            # Do not display a false -100% change when a positive prior value
-            # is followed by a zero placeholder.
             if current_number == 0 and previous_number > 0:
                 latest_row[key] = None
                 continue
@@ -415,15 +450,12 @@ def store_series(label, frame):
             continue
     unit_map = {
         "外三元生猪价格": {"value": "元/公斤"},
-        "成本-玉米": {"value": "元/吨"},
-        "成本-豆粕": {"value": "元/吨"},
-        "成本-二元母猪价格": {"value": "元/公斤"},
-        "成本-仔猪价格": {"value": "元/公斤"},
+        "成本-玉米": {"value": "元/吨"}, "成本-豆粕": {"value": "元/吨"},
+        "成本-二元母猪价格": {"value": "元/公斤"}, "成本-仔猪价格": {"value": "元/公斤"},
         "供需-猪粮比价": {"value": "倍"},
         "供需-生猪产能": {"能繁母猪存栏": "万头", "生猪存栏": "万头", "生猪出栏": "万头", "猪肉产量": "万吨"},
         "供需-饲料原料数据": {"大豆进口金额": "万美元", "玉米进口金额": "万美元", "大豆播种面积": "千公顷", "玉米播种面积": "千公顷"},
-        "供需-储备冻猪肉": {"value": "万吨"},
-        "供需-猪肉批发价": {"value": "元/公斤"},
+        "供需-储备冻猪肉": {"value": "万吨"}, "供需-猪肉批发价": {"value": "元/公斤"},
         "供需-白条肉": {"白条肉平均出厂价格": "元/公斤", "环比": "%", "同比": "%"},
         "供需-育肥猪": {"benzhou": "原始统计口径"},
         "供需-肉类价格指数": {"value": "点"},
@@ -431,18 +463,26 @@ def store_series(label, frame):
     }
     units = unit_map.get(label, {})
     field_units = {str(k): units.get(str(k), "原始统计口径") for k in latest_row if k not in ["date", "日期", "时间", "日期时间", "周期"]}
+    age_days = max(0, (now.date() - datetime.strptime(latest_iso, "%Y-%m-%d").date()).days) if latest_iso else 9999
+    frequency = ("季度/累计" if label == "供需-生猪产能" else
+                 "年度" if label == "供需-饲料原料数据" else
+                 "周度" if label in ["成本-二元母猪价格", "成本-仔猪价格", "供需-白条肉"] else
+                 "月度" if label == "供需-肉类价格指数" else "日度")
+    stale_after = 160 if frequency == "季度/累计" else 550 if frequency == "年度" else 70 if frequency == "月度" else 21 if frequency == "周度" else 4
+    data_status = "ok" if age_days <= stale_after else "stale"
+    # A successful fetch of an old API snapshot does not make old observations current.
     fundamentals["series"][label] = {
-        "status": "ok",
-        "units": field_units,
-        "latest_date": str(latest_row.get(date_key, latest_row.get("date", latest_row.get("日期", ""))))[:10] or None,
-        "previous_date": str(previous_row.get(date_key, previous_row.get("date", previous_row.get("日期", ""))))[:10] or None,
-        "latest": latest_row,
-        "changes": changes,
-        "rows": series_rows,
+        "status": data_status, "frequency": frequency, "units": field_units,
+        "latest_date": latest_iso or str(raw_latest_date),
+        "latest_period": str(raw_latest_date),
+        "previous_date": previous_iso or (str(raw_previous_date) if raw_previous_date else None),
+        "latest": latest_row, "changes": changes, "rows": series_rows,
+        "source": previous_item.get("source"),
         "last_checked_at": now.isoformat(timespec="seconds"),
     }
-    fundamentals["fetch_status"][label] = {"checked_at": now.isoformat(timespec="seconds"), "status": "ok"}
+    fundamentals["fetch_status"][label] = {"checked_at": now.isoformat(timespec="seconds"), "status": data_status}
     return series_rows
+
 
 # Daily national live-hog price series, yuan/kg.
 try:
@@ -575,8 +615,8 @@ try:
 except Exception as exc:
     print(f"备用全国行情源获取失败：{str(exc)[:240]}")
 
-# DCE warehouse receipt data. If today's report is not published or blocked,
-# fall back to the most recent available prior trading-day report and retain its date.
+# DCE warehouse receipt data: query the exchange daily report for the latest completed
+# session and nearby prior sessions. Never substitute undated/monthly third-party snapshots.
 try:
     receipt_fn = getattr(ak, "futures_warehouse_receipt_dce", None)
     last_error = None
@@ -589,83 +629,49 @@ try:
             candidate_text = candidate.strftime("%Y%m%d")
             try:
                 receipt_result = receipt_fn(date=candidate_text)
-                receipt_df = None
+                receipt_df = receipt_result if isinstance(receipt_result, pd.DataFrame) else None
                 if isinstance(receipt_result, dict):
                     matches = [v for k, v in receipt_result.items() if "生猪" in str(k) or "LH" in str(k).upper()]
                     receipt_df = pd.concat([v for v in matches if isinstance(v, pd.DataFrame)], ignore_index=True) if matches else None
-                elif isinstance(receipt_result, pd.DataFrame):
-                    receipt_df = receipt_result
-                    name_col = next((k for k in ["品种名称", "品种", "品种代码"] if k in receipt_df.columns), None)
-                    if name_col:
-                        receipt_df = receipt_df[receipt_df[name_col].astype(str).str.contains("生猪|LH", case=False, na=False)]
-                if isinstance(receipt_df, pd.DataFrame) and not receipt_df.empty:
-                    receipt_rows = [{str(k): clean(v) for k, v in row.items()} for row in receipt_df.to_dict(orient="records")]
-                    detail_rows = [row for row in receipt_rows if not any("小计" in str(v) or "总计" in str(v) for v in row.values())]
-                    today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
-                    change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
-                    fundamentals["warehouse_receipts"] = {
-                        "status": "ok",
-                        "trade_date": candidate_text,
-                        "is_previous_day": candidate_text != latest_date,
-                        "source": "大连商品交易所仓单日报（AKShare接口）",
-                        "today_total": sum(float(row[today_key]) for row in detail_rows if today_key and row.get(today_key) is not None),
-                        "change_total": sum(float(row[change_key]) for row in detail_rows if change_key and row.get(change_key) is not None),
-                        "unit": "按交易所原始字段口径；以原始行展示为准",
-                        "rows": receipt_rows,
-                    }
-                    receipt_found = True
-                    break
+                if not isinstance(receipt_df, pd.DataFrame) or receipt_df.empty:
+                    continue
+                name_col = next((k for k in ["品种名称", "品种", "品种代码"] if k in receipt_df.columns), None)
+                if name_col:
+                    receipt_df = receipt_df[receipt_df[name_col].astype(str).str.contains("生猪|LH|lh", case=False, na=False)]
+                if receipt_df.empty:
+                    continue
+                receipt_rows = [{str(k): clean(v) for k, v in row.items()} for row in receipt_df.to_dict(orient="records")]
+                today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
+                change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
+                if not today_key:
+                    continue
+                subtotals = [row for row in receipt_rows if any("生猪小计" in str(v) for v in row.values())]
+                total_rows = subtotals or [row for row in receipt_rows if not any("小计" in str(v) or "总计" in str(v) for v in row.values())]
+                today_total = sum(float(row[today_key]) for row in total_rows if row.get(today_key) is not None)
+                change_total = sum(float(row[change_key]) for row in total_rows if change_key and row.get(change_key) is not None) if change_key else None
+                fundamentals["warehouse_receipts"] = {
+                    "status": "ok", "trade_date": candidate_text,
+                    "is_previous_day": candidate_text != latest_date,
+                    "source": "大连商品交易所仓单日报（AKShare官方日报接口）",
+                    "today_total": today_total, "change_total": change_total,
+                    "unit": "手", "rows": receipt_rows,
+                    "last_checked_at": now.isoformat(timespec="seconds"),
+                }
+                receipt_found = True
+                break
             except Exception as exc:
                 last_error = exc
     if not receipt_found:
-        # Public historical LH profile fallback. Third-party compilation,
-        # dated snapshot only; not a live DCE endpoint and no daily delta.
-        try:
-            profile_url = "https://data.bywl.top/variety/LH/"
-            profile_tables = pd.read_html(profile_url)
-            snapshot = None
-            for table in profile_tables:
-                table.columns = [str(c) for c in table.columns]
-                date_col = next((c for c in table.columns if "取用交易日" in c), None)
-                contract_col = next((c for c in table.columns if "主力合约" in c), None)
-                receipt_col = next((c for c in table.columns if "仓单" in c), None)
-                if date_col and contract_col and receipt_col:
-                    table["_date"] = pd.to_datetime(table[date_col], errors="coerce")
-                    table = table[table[contract_col].astype(str).str.contains(r"^LH", case=False, na=False)]
-                    table = table.dropna(subset=["_date"]).sort_values("_date")
-                    if not table.empty:
-                        row = table.iloc[-1]
-                        amount = pd.to_numeric(pd.Series([row[receipt_col]]), errors="coerce").iloc[0]
-                        if pd.notna(amount):
-                            snapshot = {
-                                "trade_date": row["_date"].strftime("%Y%m%d"),
-                                "today_total": int(amount),
-                                "change_total": None,
-                                "unit": "手",
-                                "source": "瓯衍生猪品种档案（第三方整理的交易所公开历史信息）",
-                                "source_url": profile_url,
-                                "is_previous_day": True,
-                                "note": "历史月度同期快照；非交易所直连接口，不提供可核实的日增减。",
-                                "rows": [{"日期": row["_date"].strftime("%Y-%m-%d"), "主力合约": str(row[contract_col]), "仓单": int(amount), "单位": "手"}],
-                            }
-                            break
-            if snapshot:
-                fundamentals["warehouse_receipts"] = {"status": "ok", **snapshot}
-                receipt_found = True
-        except Exception as fallback_exc:
-            last_error = fallback_exc
-    if not receipt_found:
         fundamentals["warehouse_receipts"] = {
-            "status": "unavailable",
-            "trade_date": latest_date,
-            "message": "官方历史日报接口及公开历史替代来源均未能取得数据：" + (str(last_error)[:200] if last_error else "接口未提供"),
+            "status": "unavailable", "trade_date": latest_date,
+            "message": "大商所仓单日报接口本次未取得可核验数据：" + (str(last_error)[:200] if last_error else "接口未返回生猪仓单记录"),
         }
 except Exception as exc:
     fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
 
 # Preserve the last valid warehouse receipt snapshot if both official and fallback sources fail.
 old_receipt = old_fundamentals.get("warehouse_receipts", {})
-if fundamentals.get("warehouse_receipts", {}).get("status") != "ok" and old_receipt.get("status") == "ok":
+if fundamentals.get("warehouse_receipts", {}).get("status") != "ok" and old_receipt.get("status") in ["ok", "stale"] and old_receipt.get("today_total") is not None:
     stale_receipt = dict(old_receipt)
     stale_receipt["status"] = "stale"
     stale_receipt["last_checked_at"] = now.isoformat(timespec="seconds")
