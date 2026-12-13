@@ -158,6 +158,16 @@ function drawOscillators(rows){
  [[dif,"#68a9ff"],[dea,"#f6c85f"]].forEach(([arr,col])=>{x2.strokeStyle=col;x2.lineWidth=1.5;x2.beginPath();arr.forEach((v,i)=>i?x2.lineTo(xx(i),yy(v)):x2.moveTo(xx(i),yy(v)));x2.stroke()});
 }
 
+function dataFreshnessLabel(value){
+ const s=String(value||"");let d=null,m;
+ if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)))d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+ else if((m=s.match(/^(\d{4})年(\d{1,2})月/)))d=new Date(Number(m[1]),Number(m[2])-1,1);
+ else if((m=s.match(/^(\d{4})年第(\d{1,2})周/)))d=new Date(Number(m[1]),0,1+(Number(m[2])-1)*7);
+ else if((m=s.match(/^(\d{4})$/)))d=new Date(Number(m[1]),0,1);
+ if(!d||Number.isNaN(d.getTime()))return "数据日期未提供";
+ const days=Math.max(0,Math.floor((Date.now()-d.getTime())/86400000));
+ return days>90?"数据较旧（"+days+"天）":days>30?"数据滞后（"+days+"天）":"较新（"+days+"天）";
+}
 async function loadFundamentals(){
  try{
   const r=await fetch("./data/fundamentals.json?ts="+Date.now());if(!r.ok)throw Error("产业数据文件尚未生成");
@@ -169,10 +179,10 @@ async function loadFundamentals(){
   const rows=Object.entries(j.series||{}).map(([name,item])=>{
    const latest=item.latest||{},date=item.latest_date||"—";
    const values=Object.entries(latest).filter(([k,v])=>!["date","日期","时间"].includes(k)&&v!==null).slice(0,3).map(([k,v])=>k+"："+fmt(v)).join("；")||"—";
-   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+(item.status==="ok"?"已更新":"暂不可用")+"</td></tr>";
+   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+(item.status==="ok"?dataFreshnessLabel(date):"暂不可用")+"</td></tr>";
   });
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='4' class='muted'>暂无产业指标</td></tr>";
-  byId("fundNote").textContent="数据生成时间："+(j.updated_at||"—")+"。现货报价来源："+(spot.source||"不可用")+"；仓单来源："+(receipt.source||"不可用")+"。自动基差估值使用全国外三元参考价与实际主力合约日线匹配；未匹配指定交割地区与品级前，只能作为行业参考。";
+  byId("fundNote").textContent="数据生成时间："+(j.updated_at||"—")+"。现货来源："+(spot.source||"不可用")+"；仓单："+(receipt.status==="ok"?(receipt.source||"已更新"):"大商所接口当前不可用，未以0代替")+"。自动基差估值使用全国外三元参考价与实际主力合约日线匹配；未匹配指定交割地区与品级前，只能作为行业参考。";
  }catch(e){
   byId("spotMedian").textContent="暂不可用";byId("spotMean").textContent="暂不可用";byId("lhReceipt").textContent="暂不可用";byId("lhReceiptChange").textContent="暂不可用";
   byId("fundRows").innerHTML="<tr><td colspan='4' class='muted'>产业数据暂不可用："+e.message+"</td></tr>";
