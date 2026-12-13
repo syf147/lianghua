@@ -264,14 +264,44 @@ if main_payload.get("status") != "ok" and previous_main_payload.get("status") ==
     main_payload["message"] = "本次主力合约行情源暂时不可用，沿用上次有效实际合约数据；图表日期为 " + str(main_payload.get("trade_date", "未知")) + "，请注意数据时效。"
 
 # Automatically refresh hog spot, cost and supply series using current AKShare names.
-fundamentals = {
-    "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
+# Preserve the last known good industry observations. A failed fetch must never
+# replace valid historical rows with an empty/unavailable payload.
+FUNDAMENTALS = DATA / "fundamentals.json"
+try:
+    old_fundamentals = json.loads(FUNDAMENTALS.read_text(encoding="utf-8")) if FUNDAMENTALS.exists() else {}
+except Exception:
+    old_fundamentals = {}
+fundamentals = old_fundamentals if isinstance(old_fundamentals, dict) else {}
+fundamentals.update({
+    "source": "AKShare hog spot/cost/supply endpoints; supplemental market index",
     "updated_at": now.isoformat(timespec="seconds"),
+    "last_checked_at": now.isoformat(timespec="seconds"),
     "status": "partial",
-    "spot": {"status": "unavailable"},
-    "warehouse_receipts": {"status": "unavailable"},
-    "series": {},
-}
+})
+fundamentals.setdefault("spot", {"status": "unavailable"})
+fundamentals.setdefault("warehouse_receipts", {"status": "unavailable"})
+fundamentals.setdefault("series", {})
+fundamentals.setdefault("fetch_status", {})
+
+def mark_series_failure(label, exc):
+    previous = fundamentals["series"].get(label, {})
+    message = str(exc)[:240] if exc else "接口未返回记录"
+    if previous.get("rows") and previous.get("latest"):
+        previous["status"] = "stale"
+        previous["last_checked_at"] = now.isoformat(timespec="seconds")
+        previous["last_error"] = message
+        previous["message"] = "本次更新失败，保留最近有效数据。"
+        fundamentals["series"][label] = previous
+    else:
+        fundamentals["series"][label] = {
+            "status": "unavailable", "message": message,
+            "last_checked_at": now.isoformat(timespec="seconds")
+        }
+    fundamentals["fetch_status"][label] = {
+        "checked_at": now.isoformat(timespec="seconds"),
+        "status": "stale" if previous.get("rows") else "unavailable",
+        "error": message
+    }
 
 def store_series(label, frame):
     if not isinstance(frame, pd.DataFrame) or frame.empty:
