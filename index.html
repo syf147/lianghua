@@ -167,6 +167,7 @@ function dataFreshnessLabel(value){
 }
 const UPDATE_PROXY_URL="";
 const TURNSTILE_SITE_KEY="";
+function updateProxyBase(){return UPDATE_PROXY_URL.endsWith("/")?UPDATE_PROXY_URL.slice(0,-1):UPDATE_PROXY_URL;}
 function updateMessage(message){const el=byId("updateStatus");if(el)el.textContent=message}
 function initUpdateProxy(){
  const btn=byId("triggerUpdate");
@@ -184,7 +185,7 @@ function initUpdateProxy(){
 async function pollUpdateStatus(after){
  const btn=byId("triggerUpdate"),started=Date.now();
  try{
-  const r=await fetch(UPDATE_PROXY_URL.replace(/\\/$/,"")+"/status?after="+encodeURIComponent(after)+"&ts="+Date.now(),{cache:"no-store"});
+  const r=await fetch(updateProxyBase()+"/status?after="+encodeURIComponent(after)+"&ts="+Date.now(),{cache:"no-store"});
   const j=await r.json();
   if(!r.ok)throw Error(j.error||"读取更新状态失败");
   if(j.status==="completed"){
@@ -208,7 +209,7 @@ if(updateBtn)updateBtn.addEventListener("click",async()=>{
  if(!turnstileToken){updateMessage("请先完成上方安全验证。");return}
  updateBtn.disabled=true;updateMessage("正在向安全更新接口提交任务…");
  try{
-  const r=await fetch(UPDATE_PROXY_URL.replace(/\\/$/,"")+"/trigger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turnstileToken})});
+  const r=await fetch(updateProxyBase()+"/trigger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turnstileToken})});
   const j=await r.json();if(!r.ok)throw Error(j.error||"未能启动后台更新");
   turnstileToken=null;updateMessage("后台更新任务已接收，正在本页跟踪进度…");pollUpdateStatus(j.triggered_at);
  }catch(e){updateMessage("启动失败："+String(e.message||e));updateBtn.disabled=false;if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)}
@@ -251,6 +252,7 @@ async function loadFundamentals(){
   ];
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='5' class='muted'>暂无产业指标</td></tr>";
   byId("fundNote").textContent="数据文件生成时间："+(j.updated_at||"—")+"；本次检查时间："+(j.last_checked_at||"—")+"。页面固定展示8项核心产业指标；行情宝指数及已要求删除的指标不在本表显示；缺失数据不参与定价参考。各指标按实际发布频率展示，旧值会明确标注，不把检查时间当成数据日期。";
+   evaluateRisk();
  }catch(e){
   byId("spotMedian").textContent="暂不可用";byId("spotMean").textContent="暂不可用";
    byId("fundNote").textContent="产业数据自动读取失败："+String(e.message||e)+"。表格保留页面内置的最近一次数据快照；请以各行实际日期和状态为准。";
