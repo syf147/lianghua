@@ -172,7 +172,7 @@ async function loadFundamentals(){
    return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+(item.status==="ok"?"已更新":"暂不可用")+"</td></tr>";
   });
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='4' class='muted'>暂无产业指标</td></tr>";
-  byId("fundNote").textContent="数据生成时间："+(j.updated_at||"—")+"。现货报价来源："+(spot.source||"不可用")+"；仓单来源："+(receipt.source||"不可用")+"。现货地区口径与交割地未匹配前，不自动计算基差合理价。";
+  byId("fundNote").textContent="数据生成时间："+(j.updated_at||"—")+"。现货报价来源："+(spot.source||"不可用")+"；仓单来源："+(receipt.source||"不可用")+"。自动基差估值使用全国外三元参考价与实际主力合约日线匹配；未匹配指定交割地区与品级前，只能作为行业参考。";
  }catch(e){
   byId("spotMedian").textContent="暂不可用";byId("spotMean").textContent="暂不可用";byId("lhReceipt").textContent="暂不可用";byId("lhReceiptChange").textContent="暂不可用";
   byId("fundRows").innerHTML="<tr><td colspan='4' class='muted'>产业数据暂不可用："+e.message+"</td></tr>";
