@@ -185,9 +185,10 @@ async function loadFundamentals(){
   };
   const capacity=series["供需-生猪产能"];
   const capacityLatest={...(capacity?.latest||{})};delete capacityLatest["能繁母猪存栏"];
+  const sowChange=capacity?.changes?.["能繁母猪存栏"]||null;
   const capacityChanges={...(capacity?.changes||{})};delete capacityChanges["能繁母猪存栏"];
   const sowValue=capacity?.latest?.["能繁母猪存栏"];
-  const sowItem=capacity?{...capacity,latest:sowValue==null?{}:{value:sowValue},units:{value:capacity.units?.["能繁母猪存栏"]||"万头"},changes:capacityChanges["能繁母猪存栏"]?{value:capacityChanges["能繁母猪存栏"]}:{}}:null;
+  const sowItem=capacity?{...capacity,latest:sowValue==null?{}:{value:sowValue},units:{value:capacity.units?.["能繁母猪存栏"]||"万头"},changes:sowChange?{value:sowChange}:{}}:null;
   const rows=[
    renderIndustryRow("外三元生猪价格",series["外三元生猪价格"]),
    renderIndustryRow("玉米价格",series["成本-玉米"]),
