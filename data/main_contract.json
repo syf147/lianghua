@@ -1,0 +1,11 @@
+{
+  "source": "新浪财经 LH 全部可交易合约快照 + 单合约历史日线",
+  "updated_at": "2026-12-13T16:14:10+08:00",
+  "status": "unavailable",
+  "message": "实际合约行情接口暂不可用：'LH'",
+  "trade_date": "20261211",
+  "main_contract": null,
+  "selection_method": "可交易合约中持仓量最大；持仓量缺失时按成交量排序",
+  "rows": [],
+  "contracts": []
+}
