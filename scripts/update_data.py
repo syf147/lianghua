@@ -305,10 +305,26 @@ def mark_series_failure(label, exc):
 
 def store_series(label, frame):
     if not isinstance(frame, pd.DataFrame) or frame.empty:
-        fundamentals["series"][label] = {"status": "unavailable", "message": "接口未返回记录"}
+        mark_series_failure(label, "接口未返回记录")
         return None
-    series_rows = [{str(k): clean(v) for k, v in row.items()} for row in frame.tail(180).to_dict(orient="records")]
+    incoming = [{str(k): clean(v) for k, v in row.items()} for row in frame.to_dict(orient="records")]
     date_col = next((k for k in ["date", "日期", "周期"] if k in frame.columns), None)
+    date_key = date_col or "date"
+    previous_item = fundamentals["series"].get(label, {})
+    merged_rows = {}
+    for old_row in previous_item.get("rows", []):
+        old_date = str(old_row.get(date_key, old_row.get("date", old_row.get("日期", "")))).replace("-", "")[:10]
+        if old_date:
+            merged_rows[old_date] = old_row
+    for new_row in incoming:
+        new_date = str(new_row.get(date_key, new_row.get("date", new_row.get("日期", "")))).replace("-", "")[:10]
+        if new_date:
+            prior = merged_rows.get(new_date, {})
+            merged_rows[new_date] = {k: (v if v is not None else prior.get(k)) for k, v in new_row.items()}
+    series_rows = [merged_rows[k] for k in sorted(merged_rows)][-365:]
+    if not series_rows:
+        mark_series_failure(label, "接口返回记录但没有可识别日期")
+        return None
     latest_row = dict(series_rows[-1])
     previous_row = series_rows[-2] if len(series_rows) > 1 else {}
     changes = {}
@@ -356,12 +372,14 @@ def store_series(label, frame):
     fundamentals["series"][label] = {
         "status": "ok",
         "units": field_units,
-        "latest_date": str(frame.iloc[-1][date_col])[:10] if date_col else None,
-        "previous_date": str(frame.iloc[-2][date_col])[:10] if date_col and len(frame) > 1 else None,
+        "latest_date": str(latest_row.get(date_key, latest_row.get("date", latest_row.get("日期", ""))))[:10] or None,
+        "previous_date": str(previous_row.get(date_key, previous_row.get("date", previous_row.get("日期", ""))))[:10] or None,
         "latest": latest_row,
         "changes": changes,
         "rows": series_rows,
+        "last_checked_at": now.isoformat(timespec="seconds"),
     }
+    fundamentals["fetch_status"][label] = {"checked_at": now.isoformat(timespec="seconds"), "status": "ok"}
     return series_rows
 
 # Daily national live-hog price series, yuan/kg.
@@ -386,28 +404,36 @@ try:
                     "note": "全国外三元参考价，不等同指定交割地现货报价；用于行业基差参考，需关注地区、品级与交割标准差异。",
                 }
 except Exception as exc:
-    fundamentals["spot"] = {"status": "unavailable", "message": str(exc)[:220]}
+    old_spot = fundamentals.get("spot", {})
+    if old_spot.get("status") == "ok":
+        old_spot["status"] = "stale"
+        old_spot["last_checked_at"] = now.isoformat(timespec="seconds")
+        old_spot["last_error"] = str(exc)[:240]
+        fundamentals["spot"] = old_spot
+    else:
+        fundamentals["spot"] = {"status": "unavailable", "message": str(exc)[:240]}
+    fundamentals["fetch_status"]["spot"] = {"checked_at": now.isoformat(timespec="seconds"), "status": fundamentals["spot"].get("status"), "error": str(exc)[:240]}
 
 # Cost-side indicators.
 for label in ["玉米", "豆粕", "二元母猪价格", "仔猪价格"]:
     try:
         store_series("成本-" + label, ak.futures_hog_cost(symbol=label))
     except Exception as exc:
-        fundamentals["series"]["成本-" + label] = {"status": "unavailable", "message": str(exc)[:180]}
+        mark_series_failure("成本-" + label, exc)
 
 # Supply, demand and industry indicators.
 for label in ["猪粮比价", "生猪产能", "饲料原料数据", "储备冻猪肉", "猪肉批发价", "白条肉", "育肥猪", "肉类价格指数"]:
     try:
         store_series("供需-" + label, ak.futures_hog_supply(symbol=label))
     except Exception as exc:
-        fundamentals["series"]["供需-" + label] = {"status": "unavailable", "message": str(exc)[:180]}
+        mark_series_failure("供需-" + label, exc)
 
 # Supplemental weekly spot-market index.
 try:
     hog_index_df = ak.futures_hog_spot_price()
     store_series("行情宝生猪市场价格指数", hog_index_df)
 except Exception as exc:
-    fundamentals["series"]["行情宝生猪市场价格指数"] = {"status": "unavailable", "message": str(exc)[:180]}
+    mark_series_failure("行情宝生猪市场价格指数", exc)
 
 # DCE warehouse receipt data. If today's report is not published or blocked,
 # fall back to the most recent available prior trading-day report and retain its date.
