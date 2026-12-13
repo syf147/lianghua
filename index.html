@@ -205,7 +205,7 @@ async function loadMainContract(){
    byId("autoValuationGap").textContent=(autoBasis.valuation_gap_yuan_per_ton>0?"+":"")+fmt(autoBasis.valuation_gap_yuan_per_ton)+" 元/吨";
    byId("autoBasisZ").textContent=fmt(autoBasis.basis_zscore_20d)+" / "+fmt(autoBasis.matched_days)+"日";
    byId("autoValuationGap").className=autoBasis.valuation_gap_yuan_per_ton>0?"bad":autoBasis.valuation_gap_yuan_per_ton<0?"good":"";
-   byId("autoBasisNote").textContent=autoBasis.method+" "+autoBasis.warning;
+   byId("autoBasisNote").textContent="基差匹配交易日："+autoBasis.trade_date+"；"+autoBasis.method+" "+autoBasis.warning;
   }else{
    byId("autoBasisNote").textContent="自动基差暂不可用："+(autoBasis.message||"缺少匹配的现货与合约历史日期")+"。";
   }
