@@ -146,7 +146,7 @@ async function loadMainContract(){
  }catch(e){
   byId("mainContractCode").textContent="暂不可识别";byId("mainContractTag").textContent="实际合约数据缺失";
   byId("chartContractTag").textContent="暂用 LH0 连续参考";byId("chartFootnote").textContent="实际主力合约数据不可用，当前不以连续合约冒充实际主力。原因："+e.message;
-  byId("contractRows").innerHTML="<tr><td colspan='5' class='muted'>实际合约数据暂不可用，请查看数据更新状态。</td></tr>";
+  byId("contractRows").innerHTML="<tr><td colspan='5' class='muted'>实际合约数据暂不可用，请查看数据更新状态。</td></tr>";draw([]);
  }
 }
 
