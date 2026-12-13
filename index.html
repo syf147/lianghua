@@ -185,14 +185,14 @@ async function loadMainContract(){
   const j=await r.json(),code=j.main_contract,rows=Array.isArray(j.rows)?j.rows:[];
   if(!code||!rows.length)throw Error(j.message||"未识别实际主力合约");
   const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null,chg=prev&&prev.close!=null?Number(last.close)-Number(prev.close):null;
-  byId("mainContractCode").textContent=code;byId("mainContractTag").textContent=(j.selection_method||"持仓量最大识别")+" · "+(j.trade_date||last.date);
+  byId("mainContractCode").textContent=code;byId("mainContractTag").textContent=(j.status==="stale"?"上次有效数据 · ":((j.selection_method||"持仓量最大识别")+" · "))+(j.trade_date||last.date);
   byId("mainContractPrice").textContent=fmt(last.close)+" 元/吨";
   byId("mainContractChange").textContent=chg===null?"—":(chg>=0?"+":"")+fmt(chg)+" 元/吨";
   byId("mainContractChange").className=chg===null?"":chg>=0?"good":"bad";
   byId("mainContractActivity").textContent=fmt(last.volume)+" / "+fmt(last.hold);
   byId("mainContractDate").textContent=j.trade_date||last.date;
   byId("chartContractTag").textContent=code+" · "+(j.trade_date||last.date);
-  byId("chartFootnote").textContent="数据源："+(j.source||"新浪实际合约日线")+"；当前图表为 "+code+" 实际合约，不是 LH0 连续拼接价格。";
+  byId("chartFootnote").textContent=(j.status==="stale"?"本次主力行情更新失败，以下为上次有效数据。":"数据源："+(j.source||"新浪实际合约日线")+"；")+"当前图表为 "+code+" 实际合约，不是 LH0 连续拼接价格。";
   const codes=(j.contracts||[]).map(z=>z.contract).filter(Boolean);
   const select=byId("contract"),saved=localStorage.getItem("lhUserInputs");
   if(select){codes.concat([code]).filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{if(!Array.from(select.options).some(o=>o.value===v)){const o=document.createElement("option");o.value=v;o.textContent=v;select.appendChild(o)}});if(!saved||!JSON.parse(saved).contract)select.value=code}
