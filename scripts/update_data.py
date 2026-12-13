@@ -163,7 +163,12 @@ main_payload = {
     "contracts": [],
 }
 try:
-    ladder = ak.futures_zh_realtime_sina(symbol="生猪")
+    symbol_map = ak.futures_symbol_mark()
+    matched = symbol_map[symbol_map["symbol"].astype(str).str.contains("生猪|LH", case=False, na=False) | symbol_map["mark"].astype(str).str.contains("LH", case=False, na=False)]
+    if matched.empty:
+        raise RuntimeError("新浪品种映射中未找到生猪 LH")
+    market_symbol = str(matched.iloc[0]["symbol"])
+    ladder = ak.futures_zh_realtime_sina(symbol=market_symbol)
     ladder_rows = []
     if isinstance(ladder, pd.DataFrame) and not ladder.empty:
         for _, row in ladder.iterrows():
