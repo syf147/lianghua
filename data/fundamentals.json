@@ -1,6 +1,6 @@
 {
   "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
-  "updated_at": "2026-12-13T16:21:26+08:00",
+  "updated_at": "2026-12-13T16:33:55+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
@@ -15,15 +15,23 @@
   "warehouse_receipts": {
     "status": "unavailable",
     "trade_date": "20261211",
-    "message": "API Error: 大连商品交易所网站（dce.com.cn）对程序访问启用了反爬虫验证，请求被拒绝（HTTP 412），大商所相关接口暂时无法获取数据。大商所合约的成交持仓排名可改用 ak.futures_hold_pos_sina(symbol=\"多单持仓\", contract=\"M2701\", date=\"20261104\")，按单个合约查询。 (Status code: 412)"
+    "message": "最近可查询的历史仓单日报仍不可用：API Error: 大连商品交易所网站（dce.com.cn）对程序访问启用了反爬虫验证，请求被拒绝（HTTP 412），大商所相关接口暂时无法获取数据。大商所合约的成交持仓排名可改用 ak.futures_hold_pos_sina(symbol=\"多单持仓\", contract=\"M2701\", date=\"20261104\")，按单个合约查询。 (Status code: 412)"
   },
   "series": {
     "外三元生猪价格": {
       "status": "ok",
       "latest_date": "2026-12-13",
+      "previous_date": "2026-12-12",
       "latest": {
         "date": "2026-12-13",
         "value": 9.62
+      },
+      "changes": {
+        "value": {
+          "previous_value": 9.38,
+          "change": 0.24,
+          "change_pct": 2.5586
+        }
       },
       "rows": [
         {
@@ -751,9 +759,17 @@
     "成本-玉米": {
       "status": "ok",
       "latest_date": "2026-12-13",
+      "previous_date": "2026-12-12",
       "latest": {
         "date": "2026-12-13",
         "value": 2307
+      },
+      "changes": {
+        "value": {
+          "previous_value": 2327.0,
+          "change": -20.0,
+          "change_pct": -0.8595
+        }
       },
       "rows": [
         {
@@ -1481,9 +1497,17 @@
     "成本-豆粕": {
       "status": "ok",
       "latest_date": "2026-12-13",
+      "previous_date": "2026-12-12",
       "latest": {
         "date": "2026-12-13",
         "value": 3040
+      },
+      "changes": {
+        "value": {
+          "previous_value": 3048.0,
+          "change": -8.0,
+          "change_pct": -0.2625
+        }
       },
       "rows": [
         {
@@ -2211,9 +2235,17 @@
     "成本-二元母猪价格": {
       "status": "ok",
       "latest_date": "2026-06-30",
+      "previous_date": "2026-05-31",
       "latest": {
         "date": "2026-06-30",
         "value": 26.77
+      },
+      "changes": {
+        "value": {
+          "previous_value": 27.61,
+          "change": -0.84,
+          "change_pct": -3.0424
+        }
       },
       "rows": [
         {
@@ -2825,9 +2857,17 @@
     "成本-仔猪价格": {
       "status": "ok",
       "latest_date": "2026-08-20",
+      "previous_date": "2026-08-13",
       "latest": {
         "date": "2026-08-20",
         "value": 21.75
+      },
+      "changes": {
+        "value": {
+          "previous_value": 21.98,
+          "change": -0.23,
+          "change_pct": -1.0464
+        }
       },
       "rows": [
         {
@@ -3555,9 +3595,17 @@
     "供需-猪粮比价": {
       "status": "ok",
       "latest_date": "2026-08-19",
+      "previous_date": "2026-08-12",
       "latest": {
         "date": "2026-08-19",
         "value": 4.55
+      },
+      "changes": {
+        "value": {
+          "previous_value": 4.43,
+          "change": 0.12,
+          "change_pct": 2.7088
+        }
       },
       "rows": [
         {
@@ -4285,12 +4333,35 @@
     "供需-生猪产能": {
       "status": "ok",
       "latest_date": "2025年10月",
+      "previous_date": "2025年三季度（末",
       "latest": {
         "周期": "2025年10月",
         "能繁母猪存栏": 3990.0,
         "猪肉产量": 0.0,
         "生猪存栏": 0.0,
         "生猪出栏": 0
+      },
+      "changes": {
+        "能繁母猪存栏": {
+          "previous_value": 4035.0,
+          "change": -45.0,
+          "change_pct": -1.1152
+        },
+        "猪肉产量": {
+          "previous_value": 1348.0,
+          "change": -1348.0,
+          "change_pct": -100.0
+        },
+        "生猪存栏": {
+          "previous_value": 43680.0,
+          "change": -43680.0,
+          "change_pct": -100.0
+        },
+        "生猪出栏": {
+          "previous_value": 16373.0,
+          "change": -16373.0,
+          "change_pct": -100.0
+        }
       },
       "rows": [
         {
@@ -4452,12 +4523,35 @@
     "供需-饲料原料数据": {
       "status": "ok",
       "latest_date": "2024",
+      "previous_date": "2023",
       "latest": {
         "周期": "2024",
         "大豆进口金额": 5270000.0,
         "大豆播种面积": 10333.3,
         "玉米进口金额": 371900.0,
         "玉米播种面积": 44740.7
+      },
+      "changes": {
+        "大豆进口金额": {
+          "previous_value": 5975549.2,
+          "change": -705549.2,
+          "change_pct": -11.8073
+        },
+        "大豆播种面积": {
+          "previous_value": 10473.8,
+          "change": -140.5,
+          "change_pct": -1.3414
+        },
+        "玉米进口金额": {
+          "previous_value": 901285.7,
+          "change": -529385.7,
+          "change_pct": -58.7367
+        },
+        "玉米播种面积": {
+          "previous_value": 44218.9,
+          "change": 521.8,
+          "change_pct": 1.18
+        }
       },
       "rows": [
         {
@@ -4556,9 +4650,17 @@
     "供需-储备冻猪肉": {
       "status": "ok",
       "latest_date": "2026-08-21",
+      "previous_date": "2026-08-20",
       "latest": {
         "date": "2026-08-21",
         "value": 0.85
+      },
+      "changes": {
+        "value": {
+          "previous_value": 1.32,
+          "change": -0.47,
+          "change_pct": -35.6061
+        }
       },
       "rows": [
         {
@@ -5078,9 +5180,17 @@
     "供需-猪肉批发价": {
       "status": "ok",
       "latest_date": "2026-08-25",
+      "previous_date": "2026-08-24",
       "latest": {
         "date": "2026-08-25",
         "value": 16.3
+      },
+      "changes": {
+        "value": {
+          "previous_value": 16.24,
+          "change": 0.06,
+          "change_pct": 0.3695
+        }
       },
       "rows": [
         {
@@ -5448,11 +5558,29 @@
     "供需-白条肉": {
       "status": "ok",
       "latest_date": "2026年第33周",
+      "previous_date": "2026年第32周",
       "latest": {
         "周期": "2026年第33周",
         "白条肉平均出厂价格": 15.78,
         "环比": 1.4,
         "同比": -18.1
+      },
+      "changes": {
+        "白条肉平均出厂价格": {
+          "previous_value": 15.56,
+          "change": 0.22,
+          "change_pct": 1.4139
+        },
+        "环比": {
+          "previous_value": -0.4,
+          "change": 1.8,
+          "change_pct": -450.0
+        },
+        "同比": {
+          "previous_value": -20.0,
+          "change": 1.9,
+          "change_pct": -9.5
+        }
       },
       "rows": [
         {
@@ -6540,9 +6668,17 @@
     "供需-育肥猪": {
       "status": "ok",
       "latest_date": "2025-08-20",
+      "previous_date": "2025-08-13",
       "latest": {
         "date": "2025-08-20",
         "benzhou": 3.35
+      },
+      "changes": {
+        "benzhou": {
+          "previous_value": 3.35,
+          "change": 0.0,
+          "change_pct": 0.0
+        }
       },
       "rows": [
         {
@@ -7270,9 +7406,17 @@
     "供需-肉类价格指数": {
       "status": "ok",
       "latest_date": "2025-10-01",
+      "previous_date": "2025-09-01",
       "latest": {
         "date": "2025-10-01",
         "value": 125.0
+      },
+      "changes": {
+        "value": {
+          "previous_value": 127.82,
+          "change": -2.82,
+          "change_pct": -2.2062
+        }
       },
       "rows": [
         {
@@ -7696,6 +7840,7 @@
     "行情宝生猪市场价格指数": {
       "status": "ok",
       "latest_date": "2026-12-07",
+      "previous_date": "2026-11-30",
       "latest": {
         "日期": "2026-12-07",
         "指数": 68.63,
@@ -7705,6 +7850,43 @@
         "预售均价": 10.09,
         "成交均价": 9.97,
         "成交均重": 130
+      },
+      "changes": {
+        "指数": {
+          "previous_value": 68.93,
+          "change": -0.3,
+          "change_pct": -0.4352
+        },
+        "4个月均线": {
+          "previous_value": 70.4,
+          "change": -0.17,
+          "change_pct": -0.2415
+        },
+        "6个月均线": {
+          "previous_value": 70.19,
+          "change": 0.09,
+          "change_pct": 0.1282
+        },
+        "12个月均线": {
+          "previous_value": 72.49,
+          "change": -0.19,
+          "change_pct": -0.2621
+        },
+        "预售均价": {
+          "previous_value": 9.99,
+          "change": 0.1,
+          "change_pct": 1.001
+        },
+        "成交均价": {
+          "previous_value": 10.01,
+          "change": -0.04,
+          "change_pct": -0.3996
+        },
+        "成交均重": {
+          "previous_value": 130.0,
+          "change": 0.0,
+          "change_pct": 0.0
+        }
       },
       "rows": [
         {
