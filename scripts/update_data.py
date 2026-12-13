@@ -227,4 +227,93 @@ except Exception as exc:
     json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
 )
 
+
+# Automatically refresh livestock fundamentals and DCE LH warehouse receipts.
+fundamentals = {
+    "source": "AKShare 生猪产业数据接口；数据项保留各自原始日期和口径",
+    "updated_at": now.isoformat(timespec="seconds"),
+    "status": "partial",
+    "spot": {"status": "unavailable"},
+    "warehouse_receipts": {"status": "unavailable"},
+    "series": {},
+}
+for label in ["猪粮比价", "生猪产能数据", "仔猪价格", "饲料原料数据", "猪肉批发价"]:
+    try:
+        pig_df = ak.futures_pig_info(symbol=label)
+        if isinstance(pig_df, pd.DataFrame) and not pig_df.empty:
+            series_rows = []
+            for _, row in pig_df.tail(120).iterrows():
+                item = {str(k): clean(v) for k, v in row.items()}
+                series_rows.append(item)
+            date_col = next((k for k in ["date", "日期"] if k in pig_df.columns), None)
+            fundamentals["series"][label] = {
+                "status": "ok",
+                "latest_date": str(pig_df.iloc[-1][date_col])[:10] if date_col else None,
+                "latest": series_rows[-1],
+                "rows": series_rows,
+            }
+        else:
+            fundamentals["series"][label] = {"status": "unavailable", "message": "接口未返回记录"}
+    except Exception as exc:
+        fundamentals["series"][label] = {"status": "unavailable", "message": str(exc)[:180]}
+
+try:
+    spot_df = ak.futures_pig_rank(symbol="外三元")
+    if isinstance(spot_df, pd.DataFrame) and not spot_df.empty:
+        price_col = next((k for k in ["价格-公斤", "价格", "price"] if k in spot_df.columns), None)
+        if price_col:
+            prices = pd.to_numeric(spot_df[price_col], errors="coerce").dropna()
+            if not prices.empty:
+                fundamentals["spot"] = {
+                    "status": "ok",
+                    "source": "猪价网外三元省级报价排行",
+                    "sample_count": int(len(prices)),
+                    "mean_yuan_per_kg": round(float(prices.mean()), 4),
+                    "median_yuan_per_kg": round(float(prices.median()), 4),
+                    "mean_yuan_per_ton": round(float(prices.mean()) * 1000, 2),
+                    "median_yuan_per_ton": round(float(prices.median()) * 1000, 2),
+                    "collected_at": now.isoformat(timespec="seconds"),
+                    "rows": [{str(k): clean(v) for k, v in row.items()} for row in spot_df.to_dict(orient="records")],
+                    "note": "省级外三元报价的简单均值/中位数，仅作行业现货参考，不等同指定交割地现货价，不自动代入基差估值。",
+                }
+except Exception as exc:
+    fundamentals["spot"] = {"status": "unavailable", "message": str(exc)[:220]}
+
+try:
+    receipt_df = None
+    receipt_fn = getattr(ak, "futures_dce_warehouse_receipt", None)
+    if callable(receipt_fn):
+        receipt_result = receipt_fn(trade_date=latest_date)
+    else:
+        receipt_fn = getattr(ak, "futures_warehouse_receipt_dce", None)
+        receipt_result = receipt_fn(date=latest_date) if callable(receipt_fn) else None
+    if isinstance(receipt_result, dict):
+        matches = [v for k, v in receipt_result.items() if "生猪" in str(k) or "LH" in str(k).upper()]
+        receipt_df = pd.concat([v for v in matches if isinstance(v, pd.DataFrame)], ignore_index=True) if matches else None
+    elif isinstance(receipt_result, pd.DataFrame):
+        receipt_df = receipt_result
+        name_col = next((k for k in ["品种名称", "品种", "品种代码"] if k in receipt_df.columns), None)
+        if name_col:
+            receipt_df = receipt_df[receipt_df[name_col].astype(str).str.contains("生猪|LH", case=False, na=False)]
+    if isinstance(receipt_df, pd.DataFrame) and not receipt_df.empty:
+        receipt_rows = [{str(k): clean(v) for k, v in row.items()} for row in receipt_df.to_dict(orient="records")]
+        detail_rows = [row for row in receipt_rows if not any("小计" in str(v) or "总计" in str(v) for v in row.values())]
+        today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
+        change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
+        fundamentals["warehouse_receipts"] = {
+            "status": "ok",
+            "trade_date": latest_date,
+            "source": "大连商品交易所仓单日报（AKShare接口）",
+            "today_total": sum(float(row[today_key]) for row in detail_rows if today_key and row.get(today_key) is not None),
+            "change_total": sum(float(row[change_key]) for row in detail_rows if change_key and row.get(change_key) is not None),
+            "unit": "按交易所原始字段口径；以原始行展示为准",
+            "rows": receipt_rows,
+        }
+except Exception as exc:
+    fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
+
+(DATA / "fundamentals.json").write_text(
+    json.dumps(fundamentals, ensure_ascii=False, indent=2), encoding="utf-8"
+)
+
 print(f"已写入 {len(rows)} 条日线；最新交易日 {latest_date}；会员排名状态 {position_payload['status']}")
