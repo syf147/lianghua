@@ -3004,7 +3004,7 @@
     },
     "成本-二元母猪价格": {
       "status": "stale",
-      "frequency": "周度",
+      "frequency": "月度",
       "units": {
         "value": "元/公斤"
       },
@@ -6734,7 +6734,7 @@
     },
     "供需-储备冻猪肉": {
       "status": "stale",
-      "frequency": "日度",
+      "frequency": "不定期发布",
       "units": {
         "value": "万吨"
       },
@@ -9885,7 +9885,7 @@
     },
     "供需-育肥猪": {
       "status": "stale",
-      "frequency": "日度",
+      "frequency": "不定期发布",
       "units": {
         "benzhou": "原始统计口径"
       },
@@ -11810,8 +11810,8 @@
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "行情宝生猪市场价格指数": {
-      "status": "stale",
-      "frequency": "日度",
+      "status": "ok",
+      "frequency": "周度",
       "units": {
         "指数": "点",
         "4个月均线": "点",
@@ -15523,7 +15523,7 @@
           "成交均重": 130
         }
       ],
-      "source": null,
+      "source": "AKShare futures_hog_spot_price（行情宝周度指标）",
       "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "外三元生猪价格": {
@@ -17080,8 +17080,8 @@
   },
   "summary": {
     "series_total": 14,
-    "ok": 5,
-    "stale": 9,
+    "ok": 6,
+    "stale": 8,
     "unavailable": 0,
     "warehouse_receipts": "stale",
     "spot": "ok"
