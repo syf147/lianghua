@@ -1,6 +1,6 @@
 {
   "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
-  "updated_at": "2026-12-13T16:20:05+08:00",
+  "updated_at": "2026-12-13T16:21:26+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
