@@ -344,6 +344,12 @@ fundamentals.setdefault("spot", {"status": "unavailable"})
 fundamentals.setdefault("warehouse_receipts", {"status": "unavailable"})
 fundamentals.setdefault("series", {})
 fundamentals.setdefault("fetch_status", {})
+EXCLUDED_SERIES = ["成本-二元母猪价格","供需-白条肉","供需-育肥猪","供需-猪肉批发价","供需-饲料原料数据","供需-肉类价格指数"]
+for excluded_name in EXCLUDED_SERIES:
+    fundamentals["series"].pop(excluded_name, None)
+    fundamentals["fetch_status"].pop(excluded_name, None)
+fundamentals.pop("warehouse_receipts", None)
+
 
 def mark_series_failure(label, exc):
     previous = fundamentals["series"].get(label, {})
@@ -451,24 +457,18 @@ def store_series(label, frame):
     unit_map = {
         "外三元生猪价格": {"value": "元/公斤"},
         "成本-玉米": {"value": "元/吨"}, "成本-豆粕": {"value": "元/吨"},
-        "成本-二元母猪价格": {"value": "元/公斤"}, "成本-仔猪价格": {"value": "元/公斤"},
+        "成本-仔猪价格": {"value": "元/公斤"},
         "供需-猪粮比价": {"value": "倍"},
         "供需-生猪产能": {"能繁母猪存栏": "万头", "生猪存栏": "万头", "生猪出栏": "万头", "生猪出栏（前三季度累计）": "万头", "猪肉产量（前三季度累计）": "万吨"},
-        "供需-饲料原料数据": {"大豆进口金额": "万美元", "玉米进口金额": "万美元", "大豆播种面积": "千公顷", "玉米播种面积": "千公顷"},
-        "供需-储备冻猪肉": {"value": "万吨"}, "供需-猪肉批发价": {"value": "元/公斤"},
-        "供需-白条肉": {"白条肉平均出厂价格": "元/公斤", "环比": "%", "同比": "%"},
-        "供需-育肥猪": {"benzhou": "原始统计口径"},
-        "供需-肉类价格指数": {"value": "点"},
+        "供需-储备冻猪肉": {"value": "万吨"},
         "行情宝生猪市场价格指数": {"指数": "点", "4个月均线": "点", "6个月均线": "点", "12个月均线": "点", "预售均价": "元/公斤", "成交均价": "元/公斤", "成交均重": "公斤"},
     }
     units = unit_map.get(label, {})
     field_units = {str(k): units.get(str(k), "原始统计口径") for k in latest_row if k not in ["date", "日期", "时间", "日期时间", "周期"]}
     age_days = max(0, (now.date() - datetime.strptime(latest_iso, "%Y-%m-%d").date()).days) if latest_iso else 9999
     frequency = ("季度/累计" if label == "供需-生猪产能" else
-                 "年度" if label == "供需-饲料原料数据" else
-                 "周度" if label in ["成本-仔猪价格", "供需-白条肉", "行情宝生猪市场价格指数"] else
-                 "月度" if label in ["成本-二元母猪价格", "供需-肉类价格指数"] else
-                 "不定期发布" if label in ["供需-储备冻猪肉", "供需-育肥猪"] else "日度")
+                 "周度" if label in ["成本-仔猪价格", "行情宝生猪市场价格指数"] else
+                 "不定期发布" if label == "供需-储备冻猪肉" else "日度")
     stale_after = 160 if frequency == "季度/累计" else 550 if frequency == "年度" else 70 if frequency == "月度" else 90 if frequency == "不定期发布" else 21 if frequency == "周度" else 4
     data_status = "ok" if age_days <= stale_after else "stale"
     # A successful fetch of an old API snapshot does not make old observations current.
@@ -529,14 +529,14 @@ except Exception as exc:
     fundamentals["fetch_status"]["spot"] = {"checked_at": now.isoformat(timespec="seconds"), "status": fundamentals["spot"].get("status"), "error": str(exc)[:240]}
 
 # Cost-side indicators.
-for label in ["玉米", "豆粕", "二元母猪价格", "仔猪价格"]:
+for label in ["玉米", "豆粕", "仔猪价格"]:
     try:
         store_series("成本-" + label, ak.futures_hog_cost(symbol=label))
     except Exception as exc:
         mark_series_failure("成本-" + label, exc)
 
 # Supply, demand and industry indicators.
-for label in ["猪粮比价", "生猪产能", "饲料原料数据", "储备冻猪肉", "猪肉批发价", "白条肉", "育肥猪", "肉类价格指数"]:
+for label in ["猪粮比价", "生猪产能", "储备冻猪肉"]:
     try:
         store_series("供需-" + label, ak.futures_hog_supply(symbol=label))
     except Exception as exc:
@@ -626,87 +626,7 @@ try:
 except Exception as exc:
     print(f"备用全国行情源获取失败：{str(exc)[:240]}")
 
-# DCE warehouse receipt data: query the exchange daily report for the latest completed
-# session and nearby prior sessions. Never substitute undated/monthly third-party snapshots.
-try:
-    receipt_fn = getattr(ak, "futures_warehouse_receipt_dce", None)
-    last_error = None
-    receipt_found = False
-    if callable(receipt_fn):
-        base_date = datetime.strptime(latest_date, "%Y%m%d").date()
-        candidate_dates = [base_date - timedelta(days=offset) for offset in range(0, 11)]
-        candidate_dates = [d for d in candidate_dates if d.weekday() < 5]
-        for candidate in candidate_dates:
-            candidate_text = candidate.strftime("%Y%m%d")
-            try:
-                receipt_result = receipt_fn(date=candidate_text)
-                receipt_df = receipt_result if isinstance(receipt_result, pd.DataFrame) else None
-                if isinstance(receipt_result, dict):
-                    matches = [v for k, v in receipt_result.items() if "生猪" in str(k) or "LH" in str(k).upper()]
-                    receipt_df = pd.concat([v for v in matches if isinstance(v, pd.DataFrame)], ignore_index=True) if matches else None
-                if not isinstance(receipt_df, pd.DataFrame) or receipt_df.empty:
-                    continue
-                name_col = next((k for k in ["品种名称", "品种", "品种代码"] if k in receipt_df.columns), None)
-                if name_col:
-                    receipt_df = receipt_df[receipt_df[name_col].astype(str).str.contains("生猪|LH|lh", case=False, na=False)]
-                if receipt_df.empty:
-                    continue
-                receipt_rows = [{str(k): clean(v) for k, v in row.items()} for row in receipt_df.to_dict(orient="records")]
-                today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
-                change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
-                if not today_key:
-                    continue
-                subtotals = [row for row in receipt_rows if any("生猪小计" in str(v) for v in row.values())]
-                total_rows = subtotals or [row for row in receipt_rows if not any("小计" in str(v) or "总计" in str(v) for v in row.values())]
-                today_total = sum(float(row[today_key]) for row in total_rows if row.get(today_key) is not None)
-                change_total = sum(float(row[change_key]) for row in total_rows if change_key and row.get(change_key) is not None) if change_key else None
-                fundamentals["warehouse_receipts"] = {
-                    "status": "ok", "trade_date": candidate_text,
-                    "is_previous_day": candidate_text != latest_date,
-                    "source": "大连商品交易所仓单日报（AKShare官方日报接口）",
-                    "today_total": today_total, "change_total": change_total,
-                    "unit": "手", "rows": receipt_rows,
-                    "last_checked_at": now.isoformat(timespec="seconds"),
-                }
-                receipt_found = True
-                break
-            except Exception as exc:
-                last_error = exc
-    if not receipt_found:
-        fundamentals["warehouse_receipts"] = {
-            "status": "unavailable", "trade_date": latest_date,
-            "message": "大商所仓单日报接口本次未取得可核验数据：" + (str(last_error)[:200] if last_error else "接口未返回生猪仓单记录"),
-        }
-except Exception as exc:
-    fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
-
-# Preserve the newest verifiable DCE daily receipt report. The 2026-12-07
-# exchange daily report was republished with a row-level total; retain it as stale
-# baseline until the direct DCE endpoint returns a newer official report.
-old_receipt = old_fundamentals.get("warehouse_receipts", {}) if isinstance(old_fundamentals, dict) else {}
-current_receipt = fundamentals.get("warehouse_receipts", {})
-known_receipt = {
-    "status": "stale", "trade_date": "20261207", "is_previous_day": True,
-    "today_total": 225, "change_total": 75, "unit": "手",
-    "source": "99期货转载的大连商品交易所生猪仓单日报",
-    "source_url": "https://www.99qh.com/article/%E7%94%9F%E7%8C%AA-1123351",
-    "note": "最近可核对的交易所日报转载记录为2026-12-07；并非12-11日报。官方直连接口恢复后以更新的官方日报替换。",
-    "rows": [{"日期": "2026-12-07", "品种": "生猪小计", "昨日仓单量": 150, "今日仓单量": 225, "增减": 75, "单位": "手"}],
-}
-def receipt_date_key(item):
-    try:
-        return int(str(item.get("trade_date", "0")).replace("-", "")[:8])
-    except Exception:
-        return 0
-if current_receipt.get("status") != "ok":
-    candidates = [x for x in [old_receipt, known_receipt] if x.get("today_total") is not None]
-    if candidates:
-        best = max(candidates, key=receipt_date_key)
-        stale_receipt = dict(best)
-        stale_receipt["status"] = "stale"
-        stale_receipt["last_checked_at"] = now.isoformat(timespec="seconds")
-        stale_receipt["last_error"] = current_receipt.get("message", "本次官方仓单日报接口不可用")
-        fundamentals["warehouse_receipts"] = stale_receipt
+# Warehouse receipt collection removed by user request; it is not displayed or used.
 
 # Dynamic basis: align daily external-hog spot data with the actual main-contract daily close.
 basis_payload = {"status": "unavailable", "message": "缺少同日现货或实际合约数据，暂不计算基差估值。"}
