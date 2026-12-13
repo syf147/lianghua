@@ -305,8 +305,27 @@ def store_series(label, frame):
                 }
         except (TypeError, ValueError):
             continue
+    unit_map = {
+        "外三元生猪价格": {"value": "元/公斤"},
+        "成本-玉米": {"value": "元/吨"},
+        "成本-豆粕": {"value": "元/吨"},
+        "成本-二元母猪价格": {"value": "元/公斤"},
+        "成本-仔猪价格": {"value": "元/公斤"},
+        "供需-猪粮比价": {"value": "倍"},
+        "供需-生猪产能": {"能繁母猪存栏": "万头", "生猪存栏": "万头", "生猪出栏": "万头", "猪肉产量": "万吨"},
+        "供需-饲料原料数据": {"大豆进口金额": "原始统计口径", "玉米进口金额": "原始统计口径", "大豆播种面积": "原始统计口径", "玉米播种面积": "原始统计口径"},
+        "供需-储备冻猪肉": {"value": "万吨"},
+        "供需-猪肉批发价": {"value": "元/公斤"},
+        "供需-白条肉": {"白条肉平均出厂价格": "元/公斤", "环比": "%", "同比": "%"},
+        "供需-育肥猪": {"benzhou": "原始统计口径"},
+        "供需-肉类价格指数": {"value": "点"},
+        "行情宝生猪市场价格指数": {"指数": "点", "4个月均线": "点", "6个月均线": "点", "12个月均线": "点", "预售均价": "元/公斤", "成交均价": "元/公斤", "成交均重": "公斤"},
+    }
+    units = unit_map.get(label, {})
+    field_units = {str(k): units.get(str(k), "原始统计口径") for k in latest_row if k not in ["date", "日期", "时间", "日期时间", "周期"]}
     fundamentals["series"][label] = {
         "status": "ok",
+        "units": field_units,
         "latest_date": str(frame.iloc[-1][date_col])[:10] if date_col else None,
         "previous_date": str(frame.iloc[-2][date_col])[:10] if date_col and len(frame) > 1 else None,
         "latest": latest_row,
@@ -403,10 +422,47 @@ try:
             except Exception as exc:
                 last_error = exc
     if not receipt_found:
+        # Public historical LH profile fallback. Third-party compilation,
+        # dated snapshot only; not a live DCE endpoint and no daily delta.
+        try:
+            profile_url = "https://data.bywl.top/variety/LH/"
+            profile_tables = pd.read_html(profile_url)
+            snapshot = None
+            for table in profile_tables:
+                table.columns = [str(c) for c in table.columns]
+                date_col = next((c for c in table.columns if "取用交易日" in c), None)
+                contract_col = next((c for c in table.columns if "主力合约" in c), None)
+                receipt_col = next((c for c in table.columns if "仓单" in c), None)
+                if date_col and contract_col and receipt_col:
+                    table["_date"] = pd.to_datetime(table[date_col], errors="coerce")
+                    table = table[table[contract_col].astype(str).str.contains(r"^LH", case=False, na=False)]
+                    table = table.dropna(subset=["_date"]).sort_values("_date")
+                    if not table.empty:
+                        row = table.iloc[-1]
+                        amount = pd.to_numeric(pd.Series([row[receipt_col]]), errors="coerce").iloc[0]
+                        if pd.notna(amount):
+                            snapshot = {
+                                "trade_date": row["_date"].strftime("%Y%m%d"),
+                                "today_total": int(amount),
+                                "change_total": None,
+                                "unit": "手",
+                                "source": "瓯衍生猪品种档案（第三方整理的交易所公开历史信息）",
+                                "source_url": profile_url,
+                                "is_previous_day": True,
+                                "note": "历史月度同期快照；非交易所直连接口，不提供可核实的日增减。",
+                                "rows": [{"日期": row["_date"].strftime("%Y-%m-%d"), "主力合约": str(row[contract_col]), "仓单": int(amount), "单位": "手"}],
+                            }
+                            break
+            if snapshot:
+                fundamentals["warehouse_receipts"] = {"status": "ok", **snapshot}
+                receipt_found = True
+        except Exception as fallback_exc:
+            last_error = fallback_exc
+    if not receipt_found:
         fundamentals["warehouse_receipts"] = {
             "status": "unavailable",
             "trade_date": latest_date,
-            "message": "最近可查询的历史仓单日报仍不可用：" + (str(last_error)[:200] if last_error else "接口未提供"),
+            "message": "官方历史日报接口及公开历史替代来源均未能取得数据：" + (str(last_error)[:200] if last_error else "接口未提供"),
         }
 except Exception as exc:
     fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
