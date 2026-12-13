@@ -1,6 +1,6 @@
 {
   "source": "新浪财经 LH 全部可交易合约快照 + 单合约历史日线",
-  "updated_at": "2026-12-13T16:45:06+08:00",
+  "updated_at": "2026-12-13T16:56:36+08:00",
   "status": "ok",
   "message": "已按可交易合约持仓量识别当前主力，并获取该实际交割合约历史日线。",
   "trade_date": "20261211",
@@ -1821,7 +1821,17 @@
     }
   ],
   "basis": {
-    "status": "unavailable",
-    "message": "缺少同日现货或实际合约数据，暂不计算基差估值。"
+    "status": "ok",
+    "trade_date": "20261211",
+    "spot_yuan_per_ton": 9380.0,
+    "future_close_yuan_per_ton": 9075.0,
+    "current_basis_yuan_per_ton": 305.0,
+    "expected_basis_20d_median_yuan_per_ton": 352.5,
+    "fair_future_yuan_per_ton": 9027.5,
+    "valuation_gap_yuan_per_ton": 47.5,
+    "basis_zscore_20d": -0.165,
+    "matched_days": 121,
+    "method": "全国外三元日度参考价（元/公斤×1000）与当前主力实际合约日线按日期匹配；预期基差取最近20个匹配交易日基差中位数。",
+    "warning": "全国外三元价格不是指定交割地交割品现货价；该估值是行业参考，不可替代交割地区基差。"
   }
 }
