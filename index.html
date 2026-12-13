@@ -172,8 +172,8 @@ async function loadFundamentals(){
   const okStatus=s=>s==="ok"||s==="stale";
   byId("spotMedian").textContent=okStatus(spot.status)&&spot.median_7d_yuan_per_ton!=null?fmt(spot.median_7d_yuan_per_ton)+" 元/吨"+(spot.status==="stale"?"（沿用旧值）":""):"暂无可核实的7日统计";
   byId("spotMean").textContent=okStatus(spot.status)&&spot.latest_yuan_per_ton!=null?fmt(spot.latest_yuan_per_ton)+" 元/吨 · "+(spot.latest_date||"日期未知")+(spot.status==="stale"?"（旧）":""):"暂不可用";
-  byId("lhReceipt").textContent=okStatus(receipt.status)&&receipt.today_total!=null?fmt(receipt.today_total)+" 手":"暂不可用";
-  byId("lhReceiptChange").textContent=receipt.change_total!=null?(Number(receipt.change_total)>=0?"+":"")+fmt(receipt.change_total)+" 手":"日增减无可核实数据";
+  byId("lhReceipt").textContent=okStatus(receipt.status)&&receipt.today_total!=null?fmt(receipt.today_total)+" 手 · "+(receipt.trade_date||"日期未知")+(receipt.status==="stale"?"（最近可核实旧日报）":""):"暂不可用";
+  byId("lhReceiptChange").textContent=receipt.change_total!=null?(Number(receipt.change_total)>=0?"+":"")+fmt(receipt.change_total)+" 手 · "+(receipt.trade_date||"日期未知")+(receipt.status==="stale"?"（旧日报）":""):"日增减无可核实数据";
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const receiptRows=Array.isArray(receipt.rows)?receipt.rows:[];
   const pickReceipt=(row,part)=>{const entry=Object.entries(row||{}).find(([k])=>part==="prev"?String(k).includes("昨日仓单量"):part==="today"?String(k).includes("今日仓单量")||String(k)==="仓单":String(k).includes("增减"));return entry?entry[1]:null};
