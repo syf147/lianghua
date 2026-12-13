@@ -1,5 +1,11 @@
 name: Update LH historical data
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-data.yml"
+      - "scripts/update_data.py"
+      - "README.md"
   schedule:
     - cron: "30 9 * * 1-5"
   workflow_dispatch:
