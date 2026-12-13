@@ -50,10 +50,10 @@
 </section>
 <section class="panel section">
 <h2>个人持仓与交易风控</h2>
-<p class="note">输入账户和持仓参数，系统按生猪合约16吨/手计算盈亏、风险预算、止损参考和保证金占用。默认止损距离基于近14个交易日 ATR；可自行修改止损价。所有参数仅保存在当前浏览器。</p>
+<p class="note">按你的交易规则，以开仓时初始保证金为固定基准：浮亏达到20%提示止损，浮盈达到50%提示止盈、达到60%提示离场。初始保证金=入场价×16吨/手×手数×开仓保证金比例。ATR与自定义止损仅作为辅助参考。</p>
 <div class="formgrid">
 <div class="field"><label for="side">持仓方向</label><select id="side"><option value="long">多头</option><option value="short">空头</option><option value="flat">空仓/计划开仓</option></select></div>
-<div class="field"><label for="lots">持仓手数（计划手数亦可）</label><input id="lots" type="number" min="0" step="1" value="1"></div>
+<div class="field"><label for="lots">持仓手数（计划手数亦可）</label><input id="lots" type="number" min="0" step="1" value="2"></div>
 <div class="field"><label for="entry">持仓均价/计划入场价（元/吨）</label><input id="entry" type="number" min="0" step="1" placeholder="输入开仓均价"></div>
 <div class="field"><label for="equity">账户权益（元）</label><input id="equity" type="number" min="0" step="1000" placeholder="输入账户权益"></div>
 <div class="field"><label for="riskPct">单笔最大风险预算（权益%）</label><input id="riskPct" type="number" min="0.1" max="5" step="0.1" value="1"></div>
@@ -69,7 +69,7 @@
 <div class="result"><small>止损触发估算亏损</small><b id="stopLossValue">—</b></div>
 <div class="result"><small>风险预算允许手数</small><b id="maxLots">—</b></div>
 <div class="result"><small>估算保证金占用</small><b id="marginValue">—</b></div>
-<div class="result"><small>目标盈亏比</small><b id="rrValue">—</b></div>
+<div class="result"><small>目标盈亏比（自定义目标价）</small><b id="rrValue">—</b></div><div class="result"><small>开仓初始保证金（固定基准）</small><b id="initialMarginValue">—</b></div><div class="result"><small>保证金收益率</small><b id="marginReturnValue">—</b></div><div class="result"><small>20%保证金止损价</small><b id="marginStopPrice">—</b></div><div class="result"><small>50%保证金止盈价</small><b id="marginTarget50">—</b></div><div class="result"><small>60%保证金止盈价</small><b id="marginTarget60">—</b></div>
 </div>
 <p id="riskVerdict" class="warn" style="margin-top:14px">填写账户权益、持仓方向、手数和入场价后生成风险判断。</p>
 <p class="note" id="riskDetail">计算口径：合约乘数16吨/手；单笔风险=止损价差×16×手数。保证金比例为估算值，请改为中信期货账户实际比例；不包含手续费、滑点、涨跌停及追加保证金风险。</p>
@@ -110,35 +110,32 @@ function evaluateMarket(){
  byId("basisComment").textContent=c;
 }
 function evaluateRisk(){
- const side=byId("side").value,lots=nval("lots")||0,entry=nval("entry"),equity=nval("equity"),riskPct=nval("riskPct")||1,marginPct=nval("marginPct")||12,stopInput=nval("stopPrice"),target=nval("targetPrice"),price=currentRows.length?Number(currentRows[currentRows.length-1].close):null,atr=currentRows.length?atr14(currentRows):null;
- const multiplier=16,mark=nval("contractPrice");
- const dir=side==="long"?1:side==="short"?-1:0;
- const pnl=entry!==null&&mark!==null&&dir!==0?(mark-entry)*dir*lots*multiplier:null;
- const stopDist=stopInput!==null&&entry!==null?Math.abs(entry-stopInput):(atr!==null?atr*1.5:null);
- const stopLoss=stopDist!==null?stopDist*lots*multiplier:null;
- const budget=equity!==null?equity*riskPct/100:null;
- const maxLots=budget!==null&&stopDist>0?Math.floor(budget/(stopDist*multiplier)):null;
- const margin=mark!==null?mark*multiplier*lots*marginPct/100:null;
- const rr=entry!==null&&target!==null&&stopDist>0?Math.abs(target-entry)/stopDist:null;
- byId("pnlValue").textContent=pnl===null?"—":(pnl>=0?"+":"")+fmt(pnl)+" 元";
- byId("pnlValue").className=pnl===null?"":pnl>=0?"good":"bad";
+ const side=byId("side").value,lots=nval("lots")||0,entry=nval("entry"),equity=nval("equity"),riskPct=nval("riskPct")||1,marginPct=nval("marginPct")||12,stopInput=nval("stopPrice"),target=nval("targetPrice"),atr=currentRows.length?atr14(currentRows):null,mark=nval("contractPrice");
+ const multiplier=16,dir=side==="long"?1:side==="short"?-1:0;
+ const initialMargin=entry!==null&&lots>0&&dir!==0?entry*multiplier*lots*marginPct/100:null;
+ const pnl=entry!==null&&mark!==null&&dir!==0&&lots>0?(mark-entry)*dir*lots*multiplier:null;
+ const marginReturn=initialMargin>0&&pnl!==null?pnl/initialMargin*100:null;
+ const stopCash=initialMargin===null?null:initialMargin*0.20,target50Cash=initialMargin===null?null:initialMargin*0.50,target60Cash=initialMargin===null?null:initialMargin*0.60;
+ const stopTrigger=entry!==null&&stopCash!==null?entry-dir*stopCash/(lots*multiplier):null,target50=entry!==null&&target50Cash!==null?entry+dir*target50Cash/(lots*multiplier):null,target60=entry!==null&&target60Cash!==null?entry+dir*target60Cash/(lots*multiplier):null;
+ const stopDist=stopInput!==null&&entry!==null?Math.abs(entry-stopInput):(atr!==null?atr*1.5:null),technicalStopLoss=stopDist!==null?stopDist*lots*multiplier:null,budget=equity!==null?equity*riskPct/100:null;
+ const perLotRuleRisk=entry!==null&&dir!==0?entry*multiplier*marginPct/100*0.20:null,maxLots=budget!==null&&perLotRuleRisk>0?Math.floor(budget/perLotRuleRisk):null;
+ const margin=mark!==null&&lots>0?mark*multiplier*lots*marginPct/100:null,rr=entry!==null&&target!==null&&stopDist>0?Math.abs(target-entry)/stopDist:null;
+ byId("pnlValue").textContent=pnl===null?"—":(pnl>=0?"+":"")+fmt(pnl)+" 元";byId("pnlValue").className=pnl===null?"":pnl>=0?"good":"bad";
  byId("atrValue").textContent=atr===null?"历史数据不足":fmt(atr)+" / "+(stopDist===null?"—":fmt(stopDist))+" 元/吨";
- byId("stopLossValue").textContent=stopLoss===null?"—":fmt(stopLoss)+" 元";
- byId("maxLots").textContent=maxLots===null?"请填权益/止损":maxLots+" 手";
- byId("marginValue").textContent=margin===null?"—":fmt(margin)+" 元";
- byId("rrValue").textContent=rr===null?"—":rr.toFixed(2)+" : 1";
- let verdict="请至少填写账户权益、入场价、手数和实际交易合约价格；不会用LH0连续价格替代具体合约价格计算盈亏。";
- if(entry!==null&&equity!==null&&mark!==null&&stopDist!==null){
-  const riskRatio=budget>0?stopLoss/budget:null;
-  verdict="风险预算："+fmt(budget)+" 元；按当前参数止损预计损失 "+fmt(stopLoss)+" 元。";
-  if(maxLots!==null&&lots>maxLots)verdict+=" 当前手数超过风险预算允许手数（"+maxLots+"手），应优先考虑减仓或缩小止损距离；不要为了容纳仓位而随意放宽止损。";
-  else verdict+=" 当前手数未超过按该止损距离计算的风险预算上限。";
-  if(margin!==null&&equity>0&&margin/equity>0.5)verdict+=" 保证金占权益超过50%，资金缓冲偏紧。";
-  if(rr!==null&&rr<1.5)verdict+=" 目标盈亏比低于1.5，交易性价比偏弱。";
-  if(atr===null)verdict+=" 历史数据不足，ATR暂不可计算。";
+ byId("stopLossValue").textContent=technicalStopLoss===null?"—":fmt(technicalStopLoss)+" 元（辅助止损）";byId("maxLots").textContent=maxLots===null?"请填权益/入场价":maxLots+" 手";
+ byId("marginValue").textContent=margin===null?"—":fmt(margin)+" 元（按当前价估算）";byId("rrValue").textContent=rr===null?"—":rr.toFixed(2)+" : 1";
+ byId("initialMarginValue").textContent=initialMargin===null?"—":fmt(initialMargin)+" 元";byId("marginReturnValue").textContent=marginReturn===null?"—":(marginReturn>=0?"+":"")+marginReturn.toFixed(2)+"%";byId("marginReturnValue").className=marginReturn===null?"":marginReturn>=0?"good":"bad";
+ byId("marginStopPrice").textContent=stopTrigger===null?"—":fmt(stopTrigger)+" 元/吨";byId("marginTarget50").textContent=target50===null?"—":fmt(target50)+" 元/吨";byId("marginTarget60").textContent=target60===null?"—":fmt(target60)+" 元/吨";
+ let verdict="请填写方向、手数、入场价、保证金比例，以及具体交易合约价格。不会用LH0连续价格替代实际合约价格。";
+ if(initialMargin!==null&&pnl!==null){
+  verdict="开仓初始保证金固定基准："+fmt(initialMargin)+"元；当前浮动盈亏："+(pnl>=0?"+":"")+fmt(pnl)+"元；保证金收益率："+marginReturn.toFixed(2)+"%。";
+  if(marginReturn<=-20)verdict+=" 已达到或超过20%保证金亏损线：按你的规则应离场。";else if(marginReturn<0)verdict+=" 尚未触及20%止损线。";
+  if(marginReturn>=60)verdict+=" 已达到60%保证金盈利线：按你的规则应离场。";else if(marginReturn>=50)verdict+=" 已达到50%止盈线：进入止盈/离场区间。";else if(marginReturn>0)verdict+=" 尚未达到50%止盈线。";
+  if(maxLots!==null&&lots>maxLots)verdict+=" 当前手数超过账户风险预算允许手数（"+maxLots+"手）。";else if(maxLots!==null)verdict+=" 当前手数未超过风险预算上限。";
+  if(margin!==null&&equity>0&&margin/equity>0.5)verdict+=" 当前估算保证金占权益超过50%，资金缓冲偏紧。";
  }
  byId("riskVerdict").textContent=verdict;
- byId("riskDetail").textContent="计算口径：合约乘数16吨/手；ATR采用LH0主力连续日线作波动参考，实际合约波动可能不同；盈亏必须输入具体合约价格。止损距离 "+(stopDist===null?"不可计算":fmt(stopDist)+" 元/吨")+"；账户风险预算 "+(budget===null?"未填写":fmt(budget)+" 元")+"。保证金按你填写的 "+marginPct+"% 估算，务必核对中信期货实际保证金和交易所临时调整。浮盈亏按最新日线收盘或手动输入的具体合约价估算，不含手续费、滑点及盘中波动。";
+ byId("riskDetail").textContent="主规则：开仓初始保证金=入场价×16吨/手×手数×开仓保证金比例，作为固定基准；浮亏20%触发止损，浮盈50%提示止盈，浮盈60%提示离场。若期货公司之后调整保证金比例，初始基准不回溯修改。理论触发价不含手续费、滑点、跳空及涨跌停影响；当前保证金占用按现价估算。ATR14（LH0连续日线）及自定义止损仅作辅助参考。风险预算允许手数按单手初始保证金的20%亏损额度测算。";
 }
 byId("saveMarket").addEventListener("click",()=>{saveInputs();evaluateMarket();byId("marketSaved").textContent="已保存到本浏览器 · "+(byId("manualDate").value||"未填写数据日期")});
 byId("calcRisk").addEventListener("click",()=>{saveInputs();evaluateRisk()});
