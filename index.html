@@ -174,9 +174,21 @@ async function loadFundamentals(){
    const latest=item.latest||{},date=item.latest_date||"—";
    const values=Object.entries(latest).filter(([k,v])=>!["date","日期","时间","日期时间","周期"].includes(k)&&v!==null).slice(0,3).map(([k,v])=>k+"："+fmt(v)+" "+((item.units||{})[k]||"")).join("；")||"—";
    const changes=Object.entries(item.changes||{}).filter(([k,v])=>v&&v.change_pct!==null&&v.change_pct!==undefined).slice(0,3).map(([k,v])=>k+"："+(v.change_pct>0?"+":"")+fmt(v.change_pct)+"%（"+(v.change>0?"+":"")+fmt(v.change)+" "+((item.units||{})[k]||"")+"）").join("；")||"暂缺可比数据";
-   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+(item.status==="ok"?dataFreshnessLabel(date):"暂不可用")+"</td></tr>";
+   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+(item.status==="ok"?"正常 · "+dataFreshnessLabel(date):item.status==="stale"?"沿用旧数据 · "+dataFreshnessLabel(date):"暂不可用")+"</td></tr>";
   });
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='5' class='muted'>暂无产业指标</td></tr>";
+  const chartCards=Object.entries(j.series||{}).filter(([name,item])=>Array.isArray(item.rows)&&item.rows.length>2).map(([name,item])=>{
+   const latest=item.latest||{},key=Object.keys(latest).find(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&latest[k]!=null);
+   if(!key)return "";
+   const points=item.rows.map((r,i)=>({x:i,y:Number(r[key])})).filter(p=>Number.isFinite(p.y));
+   if(points.length<3)return "";
+   const min=Math.min(...points.map(p=>p.y)),max=Math.max(...points.map(p=>p.y)),span=max-min||1;
+   const coords=points.map((p,i)=>[8+i*204/Math.max(1,points.length-1),62-(p.y-min)/span*48]);
+   const path=coords.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+   const unit=(item.units||{})[key]||"";
+   return '<div class="industry-chart-card"><b>'+name+' · '+key+'</b><div class="chart-meta">最新 '+(item.latest_date||"—")+' · '+fmt(latest[key])+' '+unit+' · '+points.length+'期</div><svg viewBox="0 0 220 74" role="img" aria-label="'+name+'历史走势"><path d="'+path+'" fill="none" stroke="#73a7ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="chart-meta">区间 '+fmt(min)+' 至 '+fmt(max)+' '+unit+'</div></div>';
+  }).join("");
+  byId("industryCharts").innerHTML=chartCards||'<div class="muted">当前可用产业历史序列不足，等待数据源恢复。</div>';
   const bubbleDefs=[
    {name:"外三元猪价",series:"外三元生猪价格",key:"value",weight:20},
    {name:"生猪产能",series:"供需-生猪产能",key:"能繁母猪存栏",weight:20},
@@ -246,6 +258,14 @@ async function loadMainContract(){
   if(byId("contract")&&byId("contract").value===code)byId("manualDate").value=byId("manualDate").value||last.date.slice(0,4)+"-"+last.date.slice(4,6)+"-"+last.date.slice(6,8);
   const ladder=j.contracts||[];
   byId("contractRows").innerHTML=ladder.length?ladder.slice(0,12).map(z=>"<tr><td>"+z.contract+(z.contract===code?" ★":"")+"</td><td>"+fmt(z.price)+"</td><td>"+fmt(z.volume)+"</td><td>"+fmt(z.hold)+"</td><td>"+(z.change_pct==null?"—":fmt(z.change_pct)+"%")+"</td></tr>").join(""):"<tr><td colspan='5' class='muted'>未取得合约梯队快照；主力识别与日线数据仍单独展示。</td></tr>";
+  const spreads=j.calendar_spreads||[];
+  byId("calendarSpreadRows").innerHTML=spreads.length?spreads.map(z=>"<tr><td>"+z.near+" / "+z.far+"</td><td>"+z.latest_date+"</td><td>"+fmt(z.latest_spread)+"</td><td>"+fmt(z.historical_percentile)+"%</td><td>"+fmt(z.matched_days)+"</td></tr>").join(""):"<tr><td colspan='5' class='muted'>暂未取得可匹配的两个月份历史行情；不使用快照价伪造历史价差。</td></tr>";
+  const chosen=spreads.find(z=>z.near===code)||spreads[0];
+  if(chosen&&chosen.rows&&chosen.rows.length>2){
+   const vals=chosen.rows.map(z=>Number(z.spread)).filter(Number.isFinite),lo=Math.min(...vals),hi=Math.max(...vals),range=hi-lo||1;
+   const path=vals.map((v,i)=>(i?"L":"M")+(8+i*204/Math.max(1,vals.length-1)).toFixed(1)+" "+(62-(v-lo)/range*48).toFixed(1)).join(" ");
+   byId("spreadChartWrap").innerHTML="<b>"+chosen.near+" / "+chosen.far+" 价差历史（远月−近月）</b><div class='chart-meta'>最新 "+chosen.latest_date+" · "+fmt(chosen.latest_spread)+" 元/吨 · 历史分位 "+fmt(chosen.historical_percentile)+"%</div><svg viewBox='0 0 220 74' role='img' aria-label='跨月价差历史走势'><path d='"+path+"' fill='none' stroke='#f0c674' stroke-width='2.2' stroke-linecap='round'/></svg><div class='chart-meta'>样本 "+vals.length+" 个匹配交易日 · 区间 "+fmt(lo)+" 至 "+fmt(hi)+" 元/吨</div>";
+  }else byId("spreadChartWrap").innerHTML="<div class='muted'>当前没有足够的真实历史价差数据。</div>";
   const cls=rows.slice(-90),cl=cls.map(z=>Number(z.close)).filter(Number.isFinite),ma5=avg(cl,5),ma10=avg(cl,10),ma20=avg(cl,20);currentRows=rows;
   byId("ma5").textContent=fmt(ma5);byId("ma10").textContent=fmt(ma10);byId("ma20").textContent=fmt(ma20);
   let rsi=null;if(cl.length>=15){let up=0,dn=0;for(let i=cl.length-14;i<cl.length;i++){let d=cl[i]-cl[i-1];if(d>0)up+=d;else dn-=d}rsi=dn===0?100:100-100/(1+up/dn)}
