@@ -177,6 +177,24 @@ async function loadFundamentals(){
    return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+(item.status==="ok"?dataFreshnessLabel(date):"暂不可用")+"</td></tr>";
   });
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='5' class='muted'>暂无产业指标</td></tr>";
+  const bubbleDefs=[
+   {name:"外三元猪价",series:"外三元生猪价格",key:"value",weight:20},
+   {name:"生猪产能",series:"供需-生猪产能",key:"能繁母猪存栏",weight:20},
+   {name:"玉米成本",series:"成本-玉米",key:"value",weight:10},
+   {name:"豆粕成本",series:"成本-豆粕",key:"value",weight:10},
+   {name:"仔猪价格",series:"成本-仔猪价格",key:"value",weight:10},
+   {name:"猪粮比",series:"供需-猪粮比价",key:"value",weight:10},
+   {name:"猪肉批发价",series:"供需-猪肉批发价",key:"value",weight:10},
+   {name:"冻猪肉储备",series:"供需-储备冻猪肉",key:"value",weight:10}
+  ];
+  byId("industryBubbles").innerHTML=bubbleDefs.map((d,i)=>{
+   const item=(j.series||{})[d.series]||{},latest=item.latest||{},v=latest[d.key],ch=(item.changes||{})[d.key],pct=ch&&ch.change_pct;
+   const unit=(item.units||{})[d.key]||"",date=item.latest_date||"日期未知";
+   const size=Math.round(74+Math.sqrt(d.weight/20)*66),cls=pct==null?"flat":pct>0?"up":pct<0?"down":"flat";
+   const delta=pct==null?"变化暂缺":(pct>0?"+":"")+fmt(pct)+"%";
+   return '<div class="industry-bubble '+cls+'" style="--bubble-size:'+size+'px;animation-delay:'+(i*.27)+'s" title="'+d.name+'；权重 '+d.weight+'%；数据日期 '+date+'"><span class="bubble-name">'+d.name+'</span><b class="bubble-weight">'+d.weight+'%</b><span class="bubble-change">'+(v==null?"—":fmt(v)+" "+unit)+'</span><span class="bubble-change">'+delta+'</span></div>';
+  }).join("");
+
   byId("fundNote").textContent="数据生成时间："+(j.updated_at||"—")+"。现货来源："+(spot.source||"不可用")+"；仓单："+(receipt.status==="ok"?(receipt.source||"已更新")+"，数据日期："+(receipt.trade_date||"未知")+(receipt.is_previous_day?"（使用最近可用历史日）":""):"最近历史日报仍不可用，未以0代替")+"。各产业指标涨跌幅按该指标最近两期有效记录计算，周度/月度数据按自身频率比较。自动基差估值使用全国外三元参考价与实际主力合约日线匹配；未匹配指定交割地区与品级前，只能作为行业参考。";
  }catch(e){
   byId("spotMedian").textContent="暂不可用";byId("spotMean").textContent="暂不可用";byId("lhReceipt").textContent="暂不可用";byId("lhReceiptChange").textContent="暂不可用";
