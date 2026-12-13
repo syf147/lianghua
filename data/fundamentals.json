@@ -1,16 +1,16 @@
 {
   "source": "AKShare hog spot/cost/supply endpoints; supplemental market index",
-  "updated_at": "2026-12-13T16:59:06+08:00",
-  "status": "partial",
+  "updated_at": "2026-12-13T17:06:36+08:00",
+  "status": "ok",
   "spot": {
     "status": "ok",
     "source": "正大猪博士全国基准行情（第三方日度参考）",
     "latest_date": "2026-12-13",
     "latest_yuan_per_kg": 9.5,
-    "latest_yuan_per_ton": 9500,
-    "mean_7d_yuan_per_ton": null,
-    "median_7d_yuan_per_ton": null,
-    "last_checked_at": "2026-12-13T17:10:00+08:00",
+    "latest_yuan_per_ton": 9500.0,
+    "mean_7d_yuan_per_ton": 9481.43,
+    "median_7d_yuan_per_ton": 9500.0,
+    "last_checked_at": "2026-12-13T17:06:36+08:00",
     "note": "第三方全国基准日度参考价，非指定交割地区交割品现货报价；地区、品级与交割标准存在差异。"
   },
   "warehouse_receipts": {
@@ -35,6 +35,7 @@
   "series": {
     "成本-玉米": {
       "status": "ok",
+      "source": "正大猪博士全国基准行情（第三方日度参考）",
       "units": {
         "value": "元/吨"
       },
@@ -42,7 +43,14 @@
       "previous_date": "2026-12-13",
       "latest": {
         "date": "2026-12-13",
-        "value": 2179
+        "value": 2179.0
+      },
+      "changes": {
+        "value": {
+          "previous_value": 2327.0,
+          "change": -148.0,
+          "change_pct": -6.3601
+        }
       },
       "changes": {},
       "rows": [
@@ -1504,16 +1512,14 @@
         },
         {
           "date": "2026-12-13",
-          "value": 2179
+          "value": 2179.0
         }
       ],
-      "last_checked_at": "2026-12-13T17:10:00+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getzhujiahitsdata?ptype=4&areano=-1&datetype=0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad087df10>, '",
-      "message": "本次更新失败，保留最近有效数据。",
-      "source": "正大猪博士全国基准行情（第三方日度参考）"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "成本-豆粕": {
       "status": "ok",
+      "source": "正大猪博士全国基准行情（第三方日度参考）",
       "units": {
         "value": "元/吨"
       },
@@ -1521,7 +1527,14 @@
       "previous_date": "2026-12-13",
       "latest": {
         "date": "2026-12-13",
-        "value": 3240
+        "value": 3240.0
+      },
+      "changes": {
+        "value": {
+          "previous_value": 3048.0,
+          "change": 192.0,
+          "change_pct": 6.2992
+        }
       },
       "changes": {},
       "rows": [
@@ -2983,16 +2996,13 @@
         },
         {
           "date": "2026-12-13",
-          "value": 3240
+          "value": 3240.0
         }
       ],
-      "last_checked_at": "2026-12-13T17:10:00+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getzhujiahitsdata?ptype=5&areano=-1&datetype=0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad087ee90>, '",
-      "message": "本次更新失败，保留最近有效数据。",
-      "source": "正大猪博士全国基准行情（第三方日度参考）"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "成本-二元母猪价格": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "value": "元/公斤"
       },
@@ -3615,12 +3625,10 @@
           "value": 26.77
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=1&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0884b10>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "成本-仔猪价格": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "value": "元/公斤"
       },
@@ -5099,12 +5107,11 @@
           "value": 21.75
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=2&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0886ad0>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-猪粮比价": {
       "status": "ok",
+      "source": "正大猪博士全国基准行情（第三方日度参考）",
       "units": {
         "value": "倍"
       },
@@ -5113,6 +5120,13 @@
       "latest": {
         "date": "2026-12-13",
         "value": 4.36
+      },
+      "changes": {
+        "value": {
+          "previous_value": 4.55,
+          "change": -0.19,
+          "change_pct": -4.1758
+        }
       },
       "changes": {},
       "rows": [
@@ -6377,13 +6391,10 @@
           "value": 4.36
         }
       ],
-      "last_checked_at": "2026-12-13T17:10:00+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=11&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088c890>, 'Connection to xt.",
-      "message": "本次更新失败，保留最近有效数据。",
-      "source": "正大猪博士全国基准行情（第三方日度参考）"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-生猪产能": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "能繁母猪存栏": "万头",
         "猪肉产量": "万吨",
@@ -6577,12 +6588,10 @@
           "生猪出栏": 17143
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=7&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088e610>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-饲料原料数据": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "大豆进口金额": "万美元",
         "大豆播种面积": "千公顷",
@@ -6713,12 +6722,10 @@
           "玉米播种面积": 44740.7
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=5&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0885e10>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-储备冻猪肉": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "value": "万吨"
       },
@@ -7249,12 +7256,10 @@
           "value": 0.85
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=4&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0886690>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-猪肉批发价": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "value": "元/公斤"
       },
@@ -7633,12 +7638,10 @@
           "value": 16.3
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=3&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0884990>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-白条肉": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "白条肉平均出厂价格": "元/公斤",
         "环比": "%",
@@ -9861,12 +9864,10 @@
           "同比": -18.1
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=6&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad087e350>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-育肥猪": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "benzhou": "原始统计口径"
       },
@@ -11345,12 +11346,10 @@
           "benzhou": 3.36
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=9&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088da50>, 'Connection to xt.y",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "供需-肉类价格指数": {
-      "status": "stale",
+      "status": "ok",
       "units": {
         "value": "点"
       },
@@ -11785,9 +11784,7 @@
           "value": 125
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00",
-      "last_error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=10&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088c6d0>, 'Connection to xt.",
-      "message": "本次更新失败，保留最近有效数据。"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "行情宝生猪市场价格指数": {
       "status": "ok",
@@ -15501,10 +15498,11 @@
           "成交均重": 130
         }
       ],
-      "last_checked_at": "2026-12-13T16:59:06+08:00"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     },
     "外三元生猪价格": {
       "status": "ok",
+      "source": "正大猪博士全国基准行情（第三方日度参考）",
       "units": {
         "value": "元/公斤"
       },
@@ -15513,6 +15511,13 @@
       "latest": {
         "date": "2026-12-13",
         "value": 9.5
+      },
+      "changes": {
+        "value": {
+          "previous_value": 9.38,
+          "change": 0.12,
+          "change_pct": 1.2793
+        }
       },
       "changes": {},
       "rows": [
@@ -16977,11 +16982,10 @@
           "value": 9.5
         }
       ],
-      "last_checked_at": "2026-12-13T17:10:00+08:00",
-      "source": "正大猪博士全国基准行情（第三方日度参考）"
+      "last_checked_at": "2026-12-13T17:06:36+08:00"
     }
   },
-  "last_checked_at": "2026-12-13T17:10:00+08:00",
+  "last_checked_at": "2026-12-13T17:06:36+08:00",
   "fetch_status": {
     "spot": {
       "checked_at": "2026-12-13T16:59:06+08:00",
@@ -16989,79 +16993,70 @@
       "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getzhujiahitsdata?ptype=1&areano=-1&datetype=0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad087cf50>, '"
     },
     "成本-玉米": {
-      "checked_at": "2026-12-13T17:10:00+08:00",
+      "checked_at": "2026-12-13T17:06:36+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-豆粕": {
-      "checked_at": "2026-12-13T17:10:00+08:00",
+      "checked_at": "2026-12-13T17:06:36+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-二元母猪价格": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=1&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0884b10>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "成本-仔猪价格": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=2&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0886ad0>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-猪粮比价": {
-      "checked_at": "2026-12-13T17:10:00+08:00",
+      "checked_at": "2026-12-13T17:06:36+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "供需-生猪产能": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=7&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088e610>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-饲料原料数据": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=5&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0885e10>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-储备冻猪肉": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=4&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0886690>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-猪肉批发价": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=3&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad0884990>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-白条肉": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=6&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad087e350>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-育肥猪": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=9&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088da50>, 'Connection to xt.y"
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "供需-肉类价格指数": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
-      "status": "stale",
-      "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getmapdata?ptype=10&areano=-1 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x791ad088c6d0>, 'Connection to xt."
+      "checked_at": "2026-12-13T17:06:36+08:00",
+      "status": "ok"
     },
     "行情宝生猪市场价格指数": {
-      "checked_at": "2026-12-13T16:59:06+08:00",
+      "checked_at": "2026-12-13T17:06:36+08:00",
       "status": "ok"
     },
     "外三元生猪价格": {
-      "checked_at": "2026-12-13T17:10:00+08:00",
+      "checked_at": "2026-12-13T17:06:36+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     }
   },
   "summary": {
     "series_total": 14,
-    "ok": 5,
-    "stale": 9,
+    "ok": 14,
+    "stale": 0,
     "unavailable": 0,
     "warehouse_receipts": "ok",
     "spot": "ok"
