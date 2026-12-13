@@ -1,6 +1,6 @@
 {
   "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
-  "updated_at": "2026-12-13T16:33:55+08:00",
+  "updated_at": "2026-12-13T16:35:43+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
@@ -4337,30 +4337,15 @@
       "latest": {
         "周期": "2025年10月",
         "能繁母猪存栏": 3990.0,
-        "猪肉产量": 0.0,
-        "生猪存栏": 0.0,
-        "生猪出栏": 0
+        "猪肉产量": null,
+        "生猪存栏": null,
+        "生猪出栏": null
       },
       "changes": {
         "能繁母猪存栏": {
           "previous_value": 4035.0,
           "change": -45.0,
           "change_pct": -1.1152
-        },
-        "猪肉产量": {
-          "previous_value": 1348.0,
-          "change": -1348.0,
-          "change_pct": -100.0
-        },
-        "生猪存栏": {
-          "previous_value": 43680.0,
-          "change": -43680.0,
-          "change_pct": -100.0
-        },
-        "生猪出栏": {
-          "previous_value": 16373.0,
-          "change": -16373.0,
-          "change_pct": -100.0
         }
       },
       "rows": [
