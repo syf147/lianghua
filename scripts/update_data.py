@@ -309,6 +309,19 @@ if main_payload.get("status") != "ok" and previous_main_payload.get("status") ==
     main_payload["updated_at"] = now.isoformat(timespec="seconds")
     main_payload["message"] = "本次主力合约行情源暂时不可用，沿用上次有效实际合约数据；图表日期为 " + str(main_payload.get("trade_date", "未知")) + "，请注意数据时效。"
 
+# Persist main-contract roll events so the alert remains visible after the switch day.
+previous_code = previous_main_payload.get("main_contract")
+switch_history = list(previous_main_payload.get("switch_history", []))
+if main_payload.get("main_contract") and previous_code and main_payload["main_contract"] != previous_code:
+    switch_history.append({
+        "date": main_payload.get("trade_date", latest_date),
+        "from": previous_code,
+        "to": main_payload["main_contract"],
+        "note": "按本次可交易合约持仓量排名识别的主力合约发生变化。"
+    })
+main_payload["previous_main_contract"] = previous_code
+main_payload["switch_history"] = switch_history[-20:]
+
 # Automatically refresh hog spot, cost and supply series using current AKShare names.
 # Preserve the last known good industry observations. A failed fetch must never
 # replace valid historical rows with an empty/unavailable payload.
