@@ -163,12 +163,7 @@ main_payload = {
     "contracts": [],
 }
 try:
-    symbol_map = ak.futures_symbol_mark()
-    matched = symbol_map[symbol_map["symbol"].astype(str).str.contains("生猪|LH", case=False, na=False) | symbol_map["mark"].astype(str).str.contains("LH", case=False, na=False)]
-    if matched.empty:
-        raise RuntimeError("新浪品种映射中未找到生猪 LH")
-    market_symbol = str(matched.iloc[0]["symbol"])
-    ladder = ak.futures_zh_realtime_sina(symbol=market_symbol)
+    ladder = ak.futures_zh_realtime_sina(symbol="生猪")
     ladder_rows = []
     if isinstance(ladder, pd.DataFrame) and not ladder.empty:
         for _, row in ladder.iterrows():
@@ -194,8 +189,27 @@ try:
         x["contract"],
     ))
     main_payload["contracts"] = ladder_rows
-    if ladder_rows:
-        main_code = ladder_rows[0]["contract"]
+    main_code = ladder_rows[0]["contract"] if ladder_rows else None
+    if main_code:
+        selection_message = "已按可交易合约持仓量识别当前主力，并获取该实际交割合约历史日线。"
+    else:
+        raise RuntimeError("新浪 LH 合约快照未返回可用合约")
+except Exception as primary_exc:
+    # Fallback to Sina's DCE main-contract list if the all-contract snapshot times out.
+    try:
+        fallback_df = ak.futures_main_contract_sina(symbol="dce")
+        fallback_col = "合约" if "合约" in fallback_df.columns else fallback_df.columns[0]
+        fallback_codes = [str(x).upper() for x in fallback_df[fallback_col].dropna().tolist() if str(x).upper().startswith("LH")]
+        main_code = fallback_codes[0] if fallback_codes else None
+        selection_message = "全部合约快照不可用，已回退至新浪大商所主力合约列表。"
+        if not main_code:
+            raise RuntimeError("主力合约列表未返回 LH 合约")
+    except Exception as fallback_exc:
+        main_code = None
+        main_payload["message"] = "实际合约行情接口暂不可用；快照错误：" + str(primary_exc)[:140] + "；主力列表回退错误：" + str(fallback_exc)[:140]
+
+if main_code:
+    try:
         contract_df = ak.futures_zh_daily_sina(symbol=main_code)
         if contract_df is not None and not contract_df.empty:
             contract_rows = []
@@ -220,13 +234,15 @@ try:
             if contract_rows:
                 main_payload.update({
                     "status": "ok",
-                    "message": "已按可交易合约持仓量识别当前主力，并获取该实际交割合约历史日线。",
+                    "message": selection_message,
                     "main_contract": main_code,
                     "trade_date": contract_rows[-1]["date"],
                     "rows": contract_rows[-500:],
                 })
-except Exception as exc:
-    main_payload["message"] = "实际合约行情接口暂不可用：" + str(exc)[:300]
+            else:
+                main_payload["message"] = "已识别 " + main_code + "，但未取得有效历史日线。"
+    except Exception as exc:
+        main_payload["message"] = "已识别 " + main_code + "，但实际合约历史行情获取失败：" + str(exc)[:220]
 
 (DATA / "main_contract.json").write_text(
     json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -248,7 +264,7 @@ def store_series(label, frame):
         fundamentals["series"][label] = {"status": "unavailable", "message": "接口未返回记录"}
         return None
     series_rows = [{str(k): clean(v) for k, v in row.items()} for row in frame.tail(180).to_dict(orient="records")]
-    date_col = next((k for k in ["date", "日期"] if k in frame.columns), None)
+    date_col = next((k for k in ["date", "日期", "周期"] if k in frame.columns), None)
     fundamentals["series"][label] = {
         "status": "ok",
         "latest_date": str(frame.iloc[-1][date_col])[:10] if date_col else None,
