@@ -466,9 +466,9 @@ def store_series(label, frame):
     age_days = max(0, (now.date() - datetime.strptime(latest_iso, "%Y-%m-%d").date()).days) if latest_iso else 9999
     frequency = ("季度/累计" if label == "供需-生猪产能" else
                  "年度" if label == "供需-饲料原料数据" else
-                 "周度" if label in ["成本-二元母猪价格", "成本-仔猪价格", "供需-白条肉", "行情宝生猪市场价格指数"] else
-                 "月度" if label == "供需-肉类价格指数" else
-                 "不定期发布" if label == "供需-储备冻猪肉" else "日度")
+                 "周度" if label in ["成本-仔猪价格", "供需-白条肉", "行情宝生猪市场价格指数"] else
+                 "月度" if label in ["成本-二元母猪价格", "供需-肉类价格指数"] else
+                 "不定期发布" if label in ["供需-储备冻猪肉", "供需-育肥猪"] else "日度")
     stale_after = 160 if frequency == "季度/累计" else 550 if frequency == "年度" else 70 if frequency == "月度" else 90 if frequency == "不定期发布" else 21 if frequency == "周度" else 4
     data_status = "ok" if age_days <= stale_after else "stale"
     # A successful fetch of an old API snapshot does not make old observations current.
