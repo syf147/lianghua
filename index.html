@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LH 生猪期货短线研究终端</title><style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#91a4bf;--text:#e8effa;--green:#32c48d;--red:#ff7272;--blue:#73a7ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#09111e,#101d31);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:var(--text)}header{padding:26px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0d1728}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:var(--muted)}header{background:radial-gradient(ellipse at 80% 0%,#193b62 0%,#0d1728 48%);box-shadow:0 12px 40px #0005}main{max-width:1380px}.panel,.metric{background:linear-gradient(145deg,#14243b,#0e192b);box-shadow:0 10px 30px #0003}.metric{position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:110px;height:110px;right:-45px;top:-48px;border-radius:50%;background:#438bff18;filter:blur(4px)}.metric strong{font-variant-numeric:tabular-nums;letter-spacing:.3px}.chart{height:440px}.indicator-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.indicator-grid canvas{width:100%;height:170px;background:#0b1728;border:1px solid #26364f;border-radius:10px}.indicator-grid h3{font-size:13px;color:#b8c9e2;margin:4px 0 8px}@media(max-width:760px){.indicator-grid{grid-template-columns:1fr}}.hero-contract{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:12px;background:linear-gradient(110deg,#102b46,#14223a 60%,#1d2943);border:1px solid #345a82;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 15px 40px #0005}.hero-contract .main-code{font-size:34px;font-weight:800;letter-spacing:1px;color:#9ec8ff}.hero-contract small{color:#91a4bf;display:block}.hero-contract b{font-size:21px;display:block;margin-top:5px}.chartwrap{position:relative}.chartlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#aabbd3;margin:8px 0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formula{background:#0b1728;border:1px solid #2a3d58;border-radius:12px;padding:14px}.formula code{display:block;color:#a9ccff;white-space:normal;margin:8px 0;font-size:13px}.section h2{letter-spacing:.3px}@media(max-width:900px){.hero-contract{grid-template-columns:repeat(2,1fr)}}@media(max-width:500px){.hero-contract{grid-template-columns:1fr 1fr}.hero-contract .main-code{font-size:27px}.formula-grid{grid-template-columns:1fr}.chart{height:360px}}main{max-width:1180px;margin:24px auto;padding:0 18px}.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:7px}.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}.wide{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.muted{color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#20334d;color:#b9d3f7;font-size:12px}.warn{padding:12px;border:1px solid #765d2d;background:#382e1a;border-radius:10px;color:#f4d18c}.chart{width:100%;height:260px}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:right;padding:9px;border-bottom:1px solid var(--line)}.table th:first-child,.table td:first-child{text-align:left}footer{max-width:1180px;margin:28px auto;padding:0 18px 30px;color:var(--muted);font-size:12px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.wide{grid-template-columns:1fr}.metric strong{font-size:20px}}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#09111e,#101d31);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:var(--text)}header{padding:26px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0d1728}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:var(--muted)}header{background:radial-gradient(ellipse at 80% 0%,#193b62 0%,#0d1728 48%);box-shadow:0 12px 40px #0005}main{max-width:1380px}.panel,.metric{background:linear-gradient(145deg,#14243b,#0e192b);box-shadow:0 10px 30px #0003}.metric{position:relative;overflow:hidden}.metric:after{content:"";position:absolute;width:110px;height:110px;right:-45px;top:-48px;border-radius:50%;background:#438bff18;filter:blur(4px)}.metric strong{font-variant-numeric:tabular-nums;letter-spacing:.3px}.chart{height:440px}.indicator-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.indicator-grid canvas{width:100%;height:170px;background:#0b1728;border:1px solid #26364f;border-radius:10px}.indicator-grid h3{font-size:13px;color:#b8c9e2;margin:4px 0 8px}@media(max-width:760px){.indicator-grid{grid-template-columns:1fr}}.hero-contract{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:12px;background:linear-gradient(110deg,#102b46,#14223a 60%,#1d2943);border:1px solid #345a82;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 15px 40px #0005}.hero-contract .main-code{font-size:34px;font-weight:800;letter-spacing:1px;color:#9ec8ff}.hero-contract small{color:#91a4bf;display:block}.hero-contract b{font-size:21px;display:block;margin-top:5px}.chartwrap{position:relative}.chartlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#aabbd3;margin:8px 0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formula{background:#0b1728;border:1px solid #2a3d58;border-radius:12px;padding:14px}.formula code{display:block;color:#a9ccff;white-space:normal;margin:8px 0;font-size:13px}.section h2{letter-spacing:.3px}@media(max-width:900px){.hero-contract{grid-template-columns:repeat(2,1fr)}}@media(max-width:500px){.hero-contract{grid-template-columns:1fr 1fr}.hero-contract .main-code{font-size:27px}.formula-grid{grid-template-columns:1fr}.chart{height:360px}}main{max-width:1180px;margin:24px auto;padding:0 18px}.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);margin-bottom:16px}.refresh-tools{margin-left:auto}.refresh-tools .actionbtn{background:#256b63}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:7px}.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}.wide{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.muted{color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#20334d;color:#b9d3f7;font-size:12px}.warn{padding:12px;border:1px solid #765d2d;background:#382e1a;border-radius:10px;color:#f4d18c}.chart{width:100%;height:260px}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:right;padding:9px;border-bottom:1px solid var(--line)}.table th:first-child,.table td:first-child{text-align:left}footer{max-width:1180px;margin:28px auto;padding:0 18px 30px;color:var(--muted);font-size:12px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.wide{grid-template-columns:1fr}.metric strong{font-size:20px}}
 
 /* decision dashboard */
 .formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -17,7 +17,7 @@
 @media(max-width:760px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.resultgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.formgrid,.resultgrid{grid-template-columns:1fr}}
 .bubble-fold{margin-top:14px;border:1px solid #263954;border-radius:12px;padding:10px 14px;background:#0d192b}.bubble-fold summary{cursor:pointer;font-weight:650;color:#b9d4ff}.industry-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.industry-chart-card{border:1px solid #263954;border-radius:12px;padding:10px;background:#0d192b}.industry-chart-card svg{width:100%;height:74px;display:block}.industry-chart-card .chart-meta{font-size:11px;color:var(--muted)}.spread-table{margin-top:10px}.industry-bubbles{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:18px 10px;border:1px solid #263954;border-radius:16px;background:radial-gradient(circle at center,#14253c,#0b1422);min-height:190px}.industry-bubble{width:var(--bubble-size);height:var(--bubble-size);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);animation:bubbleDrift 5.5s ease-in-out infinite;overflow:hidden}.industry-bubble.up{background:radial-gradient(circle at 35% 25%,rgba(255,193,107,.6),rgba(70,40,28,.8))}.industry-bubble.down{background:radial-gradient(circle at 35% 25%,rgba(75,211,169,.55),rgba(20,55,56,.85))}.industry-bubble.flat{background:radial-gradient(circle at 35% 25%,rgba(111,160,255,.5),rgba(22,37,67,.85))}.industry-bubble .bubble-name{font-size:12px;font-weight:650}.industry-bubble .bubble-weight{font-size:19px;margin:4px 0}.industry-bubble .bubble-change{font-size:11px}@keyframes bubbleDrift{0%,100%{translate:0 0}50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.industry-bubble{animation:none}}</style></head><body><header><h1>LH 生猪期货短线研究终端</h1><p>实际主力交割合约 · LH0连续序列辅助 · 历史日线自动更新 · 1—5个交易日观察周期</p></header><main>
-<div class="status"><span>数据模式：历史日线（非实时行情）</span><span id="updated">正在读取数据…</span></div>
+<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">启动后台更新当日数据</button></span></div><p class="note" id="refreshHelp">点击后打开GitHub后台更新任务页面；登录GitHub后点击“Run workflow”启动抓取。完成后回到本页刷新即可。网页为静态托管，不在浏览器中保存GitHub密钥。</p>
 <div id="notice" class="warn">正在读取自动更新的历史行情与实际合约数据。</div>
 <section class="hero-contract"><div><small>当前实际主力合约 · 大商所 LH</small><div class="main-code" id="mainContractCode">识别中…</div><span class="tag" id="mainContractTag">等待合约数据</span></div><div><small>实际合约收盘价</small><b id="mainContractPrice">—</b></div><div><small>当日涨跌</small><b id="mainContractChange">—</b></div><div><small>成交量 / 持仓量</small><b id="mainContractActivity">—</b></div><div><small>实际合约数据日期</small><b id="mainContractDate">—</b></div></section>
 <section class="grid section">
@@ -163,36 +163,43 @@ function dataFreshnessLabel(value){
  const days=Math.max(0,Math.floor((Date.now()-d.getTime())/86400000));
  return days>90?"数据较旧（"+days+"天）":days>30?"数据滞后（"+days+"天）":"较新（"+days+"天）";
 }
+const updateBtn=byId("triggerUpdate");if(updateBtn)updateBtn.addEventListener("click",()=>{window.open("https://github.com/syf147/lianghua/actions/workflows/update-data.yml","_blank","noopener");byId("refreshHelp").textContent="已打开GitHub后台任务页。请在页面中点击 Run workflow；任务完成后回到本页按 Ctrl+F5 刷新。"});
 async function loadFundamentals(){
  try{
   const r=await fetch("./data/fundamentals.json?ts="+Date.now());if(!r.ok)throw Error("产业数据文件尚未生成");
-  const j=await r.json(),spot=j.spot||{},receipt=j.warehouse_receipts||{};
-  byId("spotMedian").textContent=(spot.status==="ok"||spot.status==="stale")?fmt(spot.median_7d_yuan_per_ton)+" 元/吨"+(spot.status==="stale"?"（旧）":""):"暂不可用";
-  byId("spotMean").textContent=(spot.status==="ok"||spot.status==="stale")?fmt(spot.latest_yuan_per_ton)+" 元/吨"+(spot.status==="stale"?"（旧）":""):"暂不可用";
-  byId("lhReceipt").textContent=(receipt.status==="ok"||receipt.status==="stale")?fmt(receipt.today_total)+" 手"+(receipt.status==="stale"?"（旧）":""):"暂不可用";
-  byId("lhReceiptChange").textContent=receipt.status==="ok"&&receipt.change_total!=null?(Number(receipt.change_total)>=0?"+":"")+fmt(receipt.change_total)+" 手":"日增减无可核实数据";
-  const rows=Object.entries(j.series||{}).map(([name,item])=>{
-   const latest=item.latest||{},date=item.latest_date||"—";
-   const values=Object.entries(latest).filter(([k,v])=>!["date","日期","时间","日期时间","周期"].includes(k)&&v!==null).slice(0,3).map(([k,v])=>k+"："+fmt(v)+" "+((item.units||{})[k]||"")).join("；")||"—";
-   const changes=Object.entries(item.changes||{}).filter(([k,v])=>v&&v.change_pct!==null&&v.change_pct!==undefined).slice(0,3).map(([k,v])=>k+"："+(v.change_pct>0?"+":"")+fmt(v.change_pct)+"%（"+(v.change>0?"+":"")+fmt(v.change)+" "+((item.units||{})[k]||"")+"）").join("；")||"暂缺可比数据";
-   return "<tr><td>"+name+"</td><td>"+date+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+(item.status==="ok"?"正常 · "+dataFreshnessLabel(date):item.status==="stale"?"沿用旧数据 · "+dataFreshnessLabel(date):"暂不可用")+(item.source?" · "+item.source:"")+"</td></tr>";
+  const j=await r.json(),spot=j.spot||{},receipt=j.warehouse_receipts||{},series=j.series||{};
+  const okStatus=s=>s==="ok"||s==="stale";
+  byId("spotMedian").textContent=okStatus(spot.status)&&spot.median_7d_yuan_per_ton!=null?fmt(spot.median_7d_yuan_per_ton)+" 元/吨"+(spot.status==="stale"?"（沿用旧值）":""):"暂无可核实的7日统计";
+  byId("spotMean").textContent=okStatus(spot.status)&&spot.latest_yuan_per_ton!=null?fmt(spot.latest_yuan_per_ton)+" 元/吨 · "+(spot.latest_date||"日期未知")+(spot.status==="stale"?"（旧）":""):"暂不可用";
+  byId("lhReceipt").textContent=okStatus(receipt.status)&&receipt.today_total!=null?fmt(receipt.today_total)+" 手":"暂不可用";
+  byId("lhReceiptChange").textContent=receipt.change_total!=null?(Number(receipt.change_total)>=0?"+":"")+fmt(receipt.change_total)+" 手":"日增减无可核实数据";
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const valueKeys=item=>Object.keys(item.latest||{}).filter(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&item.latest[k]!=null&&Number.isFinite(Number(item.latest[k])));
+  const rows=Object.entries(series).map(([name,item])=>{
+   const latest=item.latest||{},date=item.latest_date||"—",keys=valueKeys(item);
+   const values=keys.map(k=>esc(k)+"："+fmt(latest[k])+" "+esc((item.units||{})[k]||"")).join("；")||"暂无有效读数";
+   const changes=Object.entries(item.changes||{}).filter(([k,v])=>v&&v.change_pct!==null&&v.change_pct!==undefined).map(([k,v])=>esc(k)+"："+(v.change_pct>0?"+":"")+fmt(v.change_pct)+"%（"+(v.change>0?"+":"")+fmt(v.change)+" "+esc((item.units||{})[k]||"")+"）").join("；")||"暂缺可比数据";
+   const status=item.status==="ok"?"正常":item.status==="stale"?"沿用旧数据":"不可用";
+   return "<tr><td>"+esc(name)+"</td><td>"+esc(date)+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+status+" · "+esc(dataFreshnessLabel(date))+(item.frequency?" · "+esc(item.frequency):"")+(item.source?" · "+esc(item.source):"")+"</td></tr>";
   });
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='5' class='muted'>暂无产业指标</td></tr>";
-  const chartCards=Object.entries(j.series||{}).filter(([name,item])=>Array.isArray(item.rows)&&item.rows.length>2).map(([name,item])=>{
-   const latest=item.latest||{},key=Object.keys(latest).find(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&latest[k]!=null);
-   if(!key)return "";
-   const points=item.rows.map((r,i)=>({x:i,y:Number(r[key])})).filter(p=>Number.isFinite(p.y));
-   if(points.length<3)return "";
-   const min=Math.min(...points.map(p=>p.y)),max=Math.max(...points.map(p=>p.y)),span=max-min||1;
-   const coords=points.map((p,i)=>[8+i*204/Math.max(1,points.length-1),62-(p.y-min)/span*48]);
-   const path=coords.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
-   const unit=(item.units||{})[key]||"";
-   return '<div class="industry-chart-card"><b>'+name+' · '+key+'</b><div class="chart-meta">最新 '+(item.latest_date||"—")+' · '+fmt(latest[key])+' '+unit+' · '+points.length+'期</div><svg viewBox="0 0 220 74" role="img" aria-label="'+name+'历史走势"><path d="'+path+'" fill="none" stroke="#73a7ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="chart-meta">区间 '+fmt(min)+' 至 '+fmt(max)+' '+unit+'</div></div>';
-  }).join("");
-  byId("industryCharts").innerHTML=chartCards||'<div class="muted">当前可用产业历史序列不足，等待数据源恢复。</div>';
+  const chartCards=[];
+  Object.entries(series).forEach(([name,item])=>{
+   const keys=valueKeys(item),history=Array.isArray(item.rows)?item.rows:[];
+   keys.forEach(key=>{
+    const points=history.map(row=>({value:Number(row[key])})).filter(p=>Number.isFinite(p.value));
+    if(points.length<2)return;
+    const min=Math.min(...points.map(p=>p.value)),max=Math.max(...points.map(p=>p.value)),span=max-min||1;
+    const coords=points.map((p,i)=>[8+i*204/Math.max(1,points.length-1),62-(p.value-min)/span*48]);
+    const path=coords.map((pt,i)=>(i?"L":"M")+pt[0].toFixed(1)+" "+pt[1].toFixed(1)).join(" ");
+    const unit=(item.units||{})[key]||"",latest=item.latest||{};
+    chartCards.push('<div class="industry-chart-card"><b>'+esc(name)+' · '+esc(key)+'</b><div class="chart-meta">最新 '+esc(item.latest_date||"—")+' · '+fmt(latest[key])+' '+esc(unit)+' · '+points.length+'期 · '+esc(item.status==="stale"?"沿用旧数据":"来源状态正常")+'</div><svg viewBox="0 0 220 74" role="img" aria-label="'+esc(name+" "+key+" 历史走势")+'"><path d="'+path+'" fill="none" stroke="#73a7ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="chart-meta">区间 '+fmt(min)+' 至 '+fmt(max)+' '+esc(unit)+'</div></div>');
+   });
+  });
+  byId("industryCharts").innerHTML=chartCards.join("")||'<div class="muted">当前可用产业历史序列不足，等待数据源恢复。</div>';
   const bubbleDefs=[
    {name:"外三元猪价",series:"外三元生猪价格",key:"value",weight:20},
-   {name:"生猪产能",series:"供需-生猪产能",key:"能繁母猪存栏",weight:20},
+   {name:"能繁母猪存栏",series:"供需-生猪产能",key:"能繁母猪存栏",weight:20},
    {name:"玉米成本",series:"成本-玉米",key:"value",weight:10},
    {name:"豆粕成本",series:"成本-豆粕",key:"value",weight:10},
    {name:"仔猪价格",series:"成本-仔猪价格",key:"value",weight:10},
@@ -201,17 +208,15 @@ async function loadFundamentals(){
    {name:"冻猪肉储备",series:"供需-储备冻猪肉",key:"value",weight:10}
   ];
   byId("industryBubbles").innerHTML=bubbleDefs.map((d,i)=>{
-   const item=(j.series||{})[d.series]||{},latest=item.latest||{},v=latest[d.key],ch=(item.changes||{})[d.key],pct=ch&&ch.change_pct;
-   const unit=(item.units||{})[d.key]||"",date=item.latest_date||"日期未知";
+   const item=series[d.series]||{},latest=item.latest||{},v=latest[d.key],ch=(item.changes||{})[d.key],pct=ch&&ch.change_pct,unit=(item.units||{})[d.key]||"",date=item.latest_date||"日期未知";
    const size=Math.round(74+Math.sqrt(d.weight/20)*66),cls=pct==null?"flat":pct>0?"up":pct<0?"down":"flat";
    const delta=pct==null?"变化暂缺":(pct>0?"+":"")+fmt(pct)+"%";
-   return '<div class="industry-bubble '+cls+'" style="--bubble-size:'+size+'px;animation-delay:'+(i*.27)+'s" title="'+d.name+'；权重 '+d.weight+'%；数据日期 '+date+'"><span class="bubble-name">'+d.name+'</span><b class="bubble-weight">'+d.weight+'%</b><span class="bubble-change">'+(v==null?"—":fmt(v)+" "+unit)+'</span><span class="bubble-change">'+delta+'</span></div>';
+   return '<div class="industry-bubble '+cls+'" style="--bubble-size:'+size+'px;animation-delay:'+(i*.27)+'s" title="'+esc(d.name+'；权重 '+d.weight+'%；数据日期 '+date)+'"><span class="bubble-name">'+esc(d.name)+'</span><b class="bubble-weight">'+d.weight+'%</b><span class="bubble-change">'+(v==null?"—":fmt(v)+" "+esc(unit))+'</span><span class="bubble-change">'+delta+'</span><span class="bubble-change">'+(item.status==="stale"?"旧数据":"")+'</span></div>';
   }).join("");
-
-  byId("fundNote").textContent="数据生成时间："+(j.updated_at||"—")+"。现货来源："+(spot.source||"不可用")+"；仓单："+((receipt.status==="ok"||receipt.status==="stale")?(receipt.source||"已更新")+"，数据日期："+(receipt.trade_date||"未知")+(receipt.status==="stale"?"（本次更新失败，沿用旧快照）":receipt.is_previous_day?"（使用最近可用历史日）":""):"最近历史日报仍不可用，未以0代替")+"。各产业指标涨跌幅按该指标最近两期有效记录计算，周度/月度数据按自身频率比较。自动基差估值使用全国外三元参考价与实际主力合约日线匹配；未匹配指定交割地区与品级前，只能作为行业参考。";
+  byId("fundNote").textContent="数据文件生成时间："+(j.updated_at||"—")+"；本次检查时间："+(j.last_checked_at||"—")+"。仓单来源："+(receipt.source||"不可用")+"；数据日期："+(receipt.trade_date||"未知")+"；"+(receipt.note||receipt.message||"")+"。各指标按实际发布频率展示，旧值会明确标注，不把检查时间当成数据日期。";
  }catch(e){
   byId("spotMedian").textContent="暂不可用";byId("spotMean").textContent="暂不可用";byId("lhReceipt").textContent="暂不可用";byId("lhReceiptChange").textContent="暂不可用";
-  byId("fundRows").innerHTML="<tr><td colspan='5' class='muted'>产业数据暂不可用："+e.message+"</td></tr>";
+  byId("fundRows").innerHTML="<tr><td colspan='5' class='muted'>产业数据暂不可用："+String(e.message||e)+"</td></tr>";
  }
 }
 
