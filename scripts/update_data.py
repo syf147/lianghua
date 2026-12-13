@@ -441,6 +441,7 @@ try:
                 latest_value = float(vals.iloc[-1])
                 fundamentals["spot"] = {
                     "status": "ok",
+                    "last_checked_at": now.isoformat(timespec="seconds"),
                     "source": "玄田数据外三元生猪价格（日度）",
                     "latest_date": fundamentals["series"]["外三元生猪价格"]["latest_date"],
                     "latest_yuan_per_kg": round(latest_value, 4),
@@ -569,6 +570,16 @@ try:
 except Exception as exc:
     fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
 
+# Preserve the last valid warehouse receipt snapshot if both official and fallback sources fail.
+old_receipt = old_fundamentals.get("warehouse_receipts", {})
+if fundamentals.get("warehouse_receipts", {}).get("status") != "ok" and old_receipt.get("status") == "ok":
+    stale_receipt = dict(old_receipt)
+    stale_receipt["status"] = "stale"
+    stale_receipt["last_checked_at"] = now.isoformat(timespec="seconds")
+    stale_receipt["last_error"] = fundamentals.get("warehouse_receipts", {}).get("message", "本次仓单更新失败")
+    stale_receipt["note"] = str(stale_receipt.get("note", "")) + "；本次更新失败，沿用最近有效快照。"
+    fundamentals["warehouse_receipts"] = stale_receipt
+
 # Dynamic basis: align daily external-hog spot data with the actual main-contract daily close.
 basis_payload = {"status": "unavailable", "message": "缺少同日现货或实际合约数据，暂不计算基差估值。"}
 try:
@@ -616,8 +627,22 @@ main_payload["basis"] = basis_payload
 (DATA / "main_contract.json").write_text(
     json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
 )
+series_status = {name: item.get("status", "unknown") for name, item in fundamentals.get("series", {}).items()}
+ok_count = sum(1 for status in series_status.values() if status == "ok")
+stale_count = sum(1 for status in series_status.values() if status == "stale")
+unavailable_count = sum(1 for status in series_status.values() if status == "unavailable")
+fundamentals["status"] = "ok" if unavailable_count == 0 and stale_count == 0 else "partial"
+fundamentals["summary"] = {
+    "series_total": len(series_status), "ok": ok_count,
+    "stale": stale_count, "unavailable": unavailable_count,
+    "warehouse_receipts": fundamentals.get("warehouse_receipts", {}).get("status"),
+    "spot": fundamentals.get("spot", {}).get("status"),
+}
 (DATA / "fundamentals.json").write_text(
     json.dumps(fundamentals, ensure_ascii=False, indent=2), encoding="utf-8"
 )
 
 print(f"已写入 {len(rows)} 条日线；最新交易日 {latest_date}；会员排名状态 {position_payload['status']}")
+print(f"产业数据检查摘要：正常 {ok_count} 项；沿用旧数据 {stale_count} 项；不可用 {unavailable_count} 项；仓单 {fundamentals['summary']['warehouse_receipts']}；现货 {fundamentals['summary']['spot']}")
+for label, status in series_status.items():
+    print(f"产业指标 [{status}] {label}")
