@@ -252,6 +252,52 @@ if main_code:
     except Exception as exc:
         main_payload["message"] = "已识别 " + main_code + "，但实际合约历史行情获取失败：" + str(exc)[:220]
 
+# Fetch daily history for the liquid contract ladder to support real calendar-spread analysis.
+contract_histories = {}
+for contract_item in sorted(main_payload.get("contracts", []), key=lambda x: x.get("contract", "")):
+    code = contract_item.get("contract")
+    if not code:
+        continue
+    try:
+        hist_df = ak.futures_zh_daily_sina(symbol=code)
+        hist_rows = []
+        if isinstance(hist_df, pd.DataFrame) and not hist_df.empty:
+            for _, hist_row in hist_df.iterrows():
+                d = pick(hist_row, ["date", "日期", "交易日期"])
+                close_value = pick(hist_row, ["close", "收盘价", "收盘"])
+                if d is None or close_value is None:
+                    continue
+                date_text = str(d).replace("-", "")[:8]
+                if len(date_text) == 8 and date_text <= end_day:
+                    hist_rows.append({"date": date_text, "close": close_value})
+        hist_rows.sort(key=lambda x: x["date"])
+        if hist_rows:
+            contract_histories[code] = hist_rows[-500:]
+    except Exception as exc:
+        print(f"合约历史获取失败 {code}: {str(exc)[:160]}")
+
+# Calendar spread convention: far-month close minus near-month close.
+spread_series = []
+codes_by_expiry = sorted(contract_histories.keys())
+for idx in range(len(codes_by_expiry) - 1):
+    near_code, far_code = codes_by_expiry[idx], codes_by_expiry[idx + 1]
+    near_map = {r["date"]: float(r["close"]) for r in contract_histories[near_code]}
+    far_map = {r["date"]: float(r["close"]) for r in contract_histories[far_code]}
+    common_dates = sorted(set(near_map) & set(far_map))
+    spread_rows = [{"date": d, "spread": round(far_map[d] - near_map[d], 2)} for d in common_dates]
+    if spread_rows:
+        vals = [r["spread"] for r in spread_rows]
+        latest_spread = vals[-1]
+        rank_pct = round(sum(v <= latest_spread for v in vals) / len(vals) * 100, 1)
+        spread_series.append({
+            "near": near_code, "far": far_code, "convention": "远月-近月",
+            "latest_date": spread_rows[-1]["date"], "latest_spread": latest_spread,
+            "historical_percentile": rank_pct, "matched_days": len(spread_rows),
+            "rows": spread_rows[-365:]
+        })
+main_payload["contract_histories"] = contract_histories
+main_payload["calendar_spreads"] = spread_series
+
 (DATA / "main_contract.json").write_text(
     json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
 )
