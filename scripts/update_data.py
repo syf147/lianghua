@@ -279,17 +279,25 @@ def store_series(label, frame):
         return None
     series_rows = [{str(k): clean(v) for k, v in row.items()} for row in frame.tail(180).to_dict(orient="records")]
     date_col = next((k for k in ["date", "日期", "周期"] if k in frame.columns), None)
-    latest_row = series_rows[-1]
+    latest_row = dict(series_rows[-1])
     previous_row = series_rows[-2] if len(series_rows) > 1 else {}
     changes = {}
-    for key, latest_value in latest_row.items():
+    for key, latest_value in list(latest_row.items()):
         if key in ["date", "日期", "时间", "日期时间", "周期"] or latest_value is None:
             continue
         previous_value = previous_row.get(key)
         try:
             current_number = float(latest_value)
             previous_number = float(previous_value)
-            if math.isfinite(current_number) and math.isfinite(previous_number) and previous_number != 0:
+            if not math.isfinite(current_number) or not math.isfinite(previous_number):
+                continue
+            # Some industry endpoints encode "not disclosed this period" as 0.
+            # Do not display a false -100% change when a positive prior value
+            # is followed by a zero placeholder.
+            if current_number == 0 and previous_number > 0:
+                latest_row[key] = None
+                continue
+            if previous_number != 0:
                 changes[str(key)] = {
                     "previous_value": previous_number,
                     "change": round(current_number - previous_number, 6),
