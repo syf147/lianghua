@@ -62,14 +62,13 @@
 <p id="riskVerdict" class="warn" style="margin-top:14px">正在读取实际主力合约及模型数据。</p>
 <p class="note" id="riskDetail">风险规则沿用：浮亏达到开仓初始保证金20%提示离场，浮盈达到50%提示止盈，达到60%提示离场。保证金率暂按12%估算，仅用于快速判断；实际中信期货保证金率可能不同。所有信号基于最近一个已完成交易日，不是盘中实时信号。</p>
 </section>
-</section>
 <section class="panel section">
 <h2>模型说明与信号拆解</h2>
 <div class="formula-grid">
-<div class="formula"><b>① 动态基差估值模型</b><code>基差 = 外三元现货参考价 − 实际主力合约收盘价</code><code>预期基差 = 最近20个匹配交易日基差的中位数</code><code>合理期货参考价 = 最新现货价 − 预期基差；估值偏离 = 实际合约价 − 合理期货参考价</code><p class="note">偏离为正代表期货相对偏贵，为负代表相对偏便宜。自动模型使用外三元全国参考价，属于行业参考基差，并非指定交割地交割品基差；精确估值仍需匹配交割地区、质量与交割月份。数据缺失时不输出估值结论。</p></div>
+<div class="formula"><b>① 所选合约动态基差估值</b><code>基差 = 同日外三元现货参考价 − 所选合约收盘价</code><code>预期基差 = 该合约最近20个匹配交易日基差的中位数</code><code>合理期货参考价 = 最新匹配现货价 − 预期基差；估值偏离 = 所选合约收盘价 − 合理期货参考价</code><p class="note">偏离为正代表期货相对偏贵，为负代表相对偏便宜。自动模型使用外三元全国参考价，属于行业参考基差，并非指定交割地交割品基差；精确估值仍需匹配交割地区、质量与交割月份。数据缺失时不输出估值结论。</p></div>
 <div class="formula"><b>② 趋势确认模型（1—5日观察）</b><code>MA(n) = 最近 n 个交易日收盘价算术平均</code><code>RSI(14) = 100 − 100 / (1 + 平均上涨幅度 / 平均下跌幅度)</code><code>MACD DIF = EMA(12) − EMA(26)</code><p class="note">均线多头排列、价格强势和 RSI 强弱用于判断趋势；成交量与持仓量用于辅助确认参与度，但不计入当前四项评分。RSI 过高/过低也可能意味着短线过热/超跌，不单独作为开仓信号。</p></div>
 <div class="formula"><b>③ 波动率与风险约束</b><code>TR = max(最高−最低, |最高−昨收|, |最低−昨收|)</code><code>ATR(14) = 最近 14 个交易日 TR 的平均值</code><code>初始保证金 = 入场价 × 16吨 × 手数 × 开仓保证金比例</code><p class="note">你的离场规则：浮亏达到初始保证金20%止损；浮盈达到50%提示止盈，达到60%离场。初始保证金固定，不因之后保证金比例调整而回溯变化。</p></div>
-<div class="formula"><b>④ 综合信号评分（不是上涨概率）</b><code>MA5&gt;MA10：+1，否则 −1；MA10&gt;MA20：+1，否则 −1</code><code>当日涨跌为正：+1，否则 −1；RSI&gt;55：+1，RSI&lt;45：−1，其余 0</code><code>总分 ≥ +2：偏多；总分 ≤ −2：偏空；其他：观望</code><p class="note">评分只用于方向筛选，不等于胜率或收益预测。实际下单前还需核对主力合约、估值偏离、成交持仓变化、交割风险与个人保证金止盈止损。</p></div>
+<div class="formula"><b>④ 综合信号评分（不是上涨概率）</b><code>MA5&gt;MA10：+1，否则 −1；MA10&gt;MA20：+1，否则 −1</code><code>当日涨跌为正：+1，否则 −1；RSI&gt;55：+1，RSI&lt;45：−1，其余 0</code><code>总分 ≥ +3：偏多筛选；总分 ≤ −3：偏空筛选；其他：观望。持仓反向评分达到 ±2：离场风险预警</code><p class="note">评分只用于方向筛选，不等于胜率或收益预测。实际下单前还需核对主力合约、估值偏离、成交持仓变化、交割风险与个人保证金止盈止损。</p></div>
 </div>
 <p><b>采用：动态基差—供需估值框架 + 趋势确认 + ATR风险约束</b></p>
 <p class="note">估值：参考期货价 = 现货价 − 预期基差；相对估值 = 具体合约价格 − 参考期货价。正值表示期货相对估值偏贵，负值表示相对偏便宜。预期基差必须来自同地区、相近交割月份的历史统计或研究判断。</p>
@@ -245,9 +244,6 @@ async function loadMainContract(){
   byId("mainContractDate").textContent=j.trade_date||last.date;
   byId("chartContractTag").textContent=code+" · "+(j.trade_date||last.date);
   byId("chartFootnote").textContent=(j.status==="stale"?"本次主力行情更新失败，以下为上次有效数据。":"数据源："+(j.source||"新浪实际合约日线")+"；")+"当前图表为 "+code+" 实际合约，不是 LH0 连续拼接价格。";
-  const codes=(j.contracts||[]).map(z=>z.contract).filter(Boolean);
-  const select=byId("contract"),saved=localStorage.getItem("lhUserInputs");
-  if(select){codes.concat([code]).filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{if(!Array.from(select.options).some(o=>o.value===v)){const o=document.createElement("option");o.value=v;o.textContent=v;select.appendChild(o)}});if(!saved||!JSON.parse(saved).contract)select.value=code}
   const ladder=j.contracts||[];
   byId("contractRows").innerHTML=ladder.length?ladder.slice(0,12).map(z=>"<tr><td>"+z.contract+(z.contract===code?" ★":"")+"</td><td>"+fmt(z.price)+"</td><td>"+fmt(z.volume)+"</td><td>"+fmt(z.hold)+"</td><td>"+(z.change_pct==null?"—":fmt(z.change_pct)+"%")+"</td></tr>").join(""):"<tr><td colspan='5' class='muted'>未取得合约梯队快照；主力识别与日线数据仍单独展示。</td></tr>";
   const spreads=j.calendar_spreads||[];
@@ -369,6 +365,7 @@ function evaluateRisk(){
   else if(marginReturn<=-20){positionAction="建议离场";positionDetail="持仓亏损已达到初始保证金约20%的止损线，按既定规则建议离场。";}
   else if(marginReturn>=60){positionAction="建议离场";positionDetail="持仓盈利已达到初始保证金约60%的目标线，按既定规则建议离场。";}
   else if(marginReturn>=50){positionAction="建议止盈 / 减仓";positionDetail="持仓盈利已进入初始保证金50%的止盈区间，建议止盈或分批减仓，并保护已有利润。";}
+  else if(model.score===null){positionAction="暂无法判断";positionDetail="所选合约历史交易日不足20日，趋势评分尚不完整；暂不输出继续持有或离场结论，请重点按止损止盈价管理。"}
   else if((side==="long"&&model.score!==null&&model.score<=-2)||(side==="short"&&model.score!==null&&model.score>=2)){positionAction="建议减仓 / 考虑离场";positionDetail="所选合约的技术评分已明显转向持仓反方向，建议降低风险敞口；若反向信号继续确认，考虑离场。";}
   else{positionAction="暂可继续持有";positionDetail="目前未触及既定止损或止盈线，且技术评分未出现明显反向；可继续持有并按计划跟踪。";}
  }
@@ -376,7 +373,7 @@ function evaluateRisk(){
  byId("directionLabel").textContent=isPosition?"系统建议是否离场":"系统建议开仓方向";
  byId("openVerdictLabel").textContent=isPosition?"持仓离场判断依据":"开仓条件判断";
  byId("openDirection").textContent=isPosition?positionAction:direction;
- byId("openDirection").className=(isPosition?(positionAction.includes("离场")?"bad":positionAction.includes("减仓")?"neutral":"good"):(direction==="偏多"?"good":direction==="偏空"?"bad":"neutral"));
+ byId("openDirection").className=(isPosition?(positionAction.includes("减仓")?"neutral":positionAction.includes("离场")?"bad":positionAction.includes("无法判断")?"neutral":"good"):(direction==="偏多"?"good":direction==="偏空"?"bad":"neutral"));
  byId("riskModelSummary").textContent=model?scoreText+" · "+(model.rsi===null?"RSI不足":"RSI "+fmt(model.rsi))+" · "+gapText+" · 基差样本 "+(model.matchedDays||0)+"日":"等待所选合约数据";
  byId("openVerdict").textContent=isPosition?positionDetail:openText;
  let verdict="判断合约 "+(contract||"未选择")+"；";
