@@ -20,6 +20,20 @@
 <div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">启动后台更新当日数据</button></span></div><p class="note" id="refreshHelp">点击后打开GitHub后台更新任务页面；登录GitHub后点击“Run workflow”启动抓取。完成后回到本页刷新即可。网页为静态托管，不在浏览器中保存GitHub密钥。</p>
 <div id="notice" class="warn">正在读取自动更新的历史行情与实际合约数据。</div>
 <section class="hero-contract"><div><small>当前实际主力合约 · 大商所 LH</small><div class="main-code" id="mainContractCode">识别中…</div><span class="tag" id="mainContractTag">等待合约数据</span></div><div><small>实际合约收盘价</small><b id="mainContractPrice">—</b></div><div><small>当日涨跌</small><b id="mainContractChange">—</b></div><div><small>成交量 / 持仓量</small><b id="mainContractActivity">—</b></div><div><small>实际合约数据日期</small><b id="mainContractDate">—</b></div></section>
+<section class="panel section" id="fundamentalsPanel">
+<h2>生猪产业数据 · 8项核心指标</h2>
+<p class="note">此处固定展示你指定的8项指标。数据按各自来源和实际发布日期更新；缺失、未发布或过期数据会明确标注，不用0值冒充。外三元全国参考价仅作行业参考，不等同指定交割地交割品现货价。</p>
+<div class="resultgrid">
+<div class="result"><small>外三元近7日现货中位数</small><b id="spotMedian">—</b></div>
+<div class="result"><small>外三元最新现货参考价</small><b id="spotMean">—</b></div>
+
+</div>
+
+<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>产业指标</th><th>最新数据日期</th><th>最新读数</th><th>较上一期变化</th><th>数据状态</th></tr></thead><tbody id="fundRows"><tr><td>外三元生猪价格</td><td>2026-12-13</td><td>9.50 元/公斤</td><td>+0.12 元/公斤（+1.28%）</td><td>正常 · 正大猪博士全国基准参考</td></tr><tr><td>玉米价格</td><td>2026-12-13</td><td>2,179 元/吨</td><td>-148 元/吨（-6.36%）</td><td>正常 · 正大猪博士全国基准参考</td></tr><tr><td>豆粕价格</td><td>2026-12-13</td><td>3,240 元/吨</td><td>+192 元/吨（+6.30%）</td><td>正常 · 正大猪博士全国基准参考</td></tr><tr><td>仔猪价格</td><td>2026-08-20</td><td>21.75 元/公斤</td><td>-0.23 元/公斤（-1.05%）</td><td>旧数据 · 第三方接口，按原发布日期显示</td></tr><tr><td>猪粮比价</td><td>2026-12-13</td><td>4.36 倍</td><td>-0.19（-4.18%）</td><td>正常 · 正大猪博士全国基准参考</td></tr><tr><td>生猪产能</td><td>2026-09-30</td><td>生猪存栏 42,533 万头；当季出栏 16,493 万头；前三季度累计出栏 53,739 万头；猪肉产量 4,508 万吨</td><td>暂缺可比数据</td><td>季度数据 · 国家统计局口径，非日度数据</td></tr><tr><td>储备冻猪肉</td><td>2026-08-21</td><td>0.85 万吨</td><td>-0.47 万吨（-35.61%）</td><td>旧数据 · 不定期发布，按原发布日期显示</td></tr><tr><td>能繁母猪存栏</td><td>2026-09-30</td><td>3,602 万头</td><td>-388 万头（-9.72%）</td><td>季度数据 · 国家统计局口径，非日度数据</td></tr></tbody></table></div>
+<p class="note">说明：生猪产能与能繁母猪存栏分别展示；能繁母猪存栏取自生猪产能数据中的独立字段。数据缺失、未发布或有效期不符时不纳入定价参考。产业指标只保留表格，不绘制产业历史图。</p>
+<p class="note" id="fundNote">数据源及更新日期读取中。</p>
+</section>
+
 <section class="grid section">
 <div class="metric"><small>LH0连续最新收盘（辅助）</small><strong id="close">—</strong><span class="muted" id="change">等待数据</span></div>
 <div class="metric"><small>成交量</small><strong id="volume">—</strong></div><div class="metric"><small>持仓量</small><strong id="hold">—</strong></div><div class="metric"><small>模型短线倾向</small><strong id="signal">待计算</strong><span class="muted" id="score">—</span></div></section>
@@ -28,19 +42,6 @@
 <section class="panel section"><h2>最近交易日行情（当前主力实际合约）</h2><div style="overflow:auto"><table class="table"><thead><tr><th>日期</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>成交量</th><th>持仓量</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="muted">暂无行情数据</td></tr></tbody></table></div></section>
 <section class="panel section"><h2>短线研判说明</h2><p id="analysis" class="muted">待数据加载后，根据均线、RSI、MACD及价格变化生成观察信号。</p><p class="muted">本页面为研究工具，不构成投资建议。主力连续合约为拼接序列，换月附近需留意基差及合约切换影响。</p></section>
 
-<section class="panel section" id="fundamentalsPanel">
-<h2>自动更新的生猪产业数据</h2>
-<p class="note">数据按各自来源和发布日期更新。外三元全国参考价及近7日统计仅作行业参考，不直接替代指定交割地区现货价；缺失或未纳入的指标不参与定价参考。</p>
-<div class="resultgrid">
-<div class="result"><small>外三元近7日现货中位数</small><b id="spotMedian">—</b></div>
-<div class="result"><small>外三元最新现货参考价</small><b id="spotMean">—</b></div>
-
-</div>
-
-<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>产业指标</th><th>最新数据日期</th><th>最新读数</th><th>较上一期变化</th><th>数据状态</th></tr></thead><tbody id="fundRows"><tr><td colspan="5" class="muted">等待产业数据</td></tr></tbody></table></div>
-<p class="note">定价参考规则：仅使用有实际读数且通过数据有效性检查的指标；数据缺失、未发布或已剔除的指标不参与计算，不以0或旧值补齐。产业指标表仅展示保留项目，不再绘制产业历史图或权重气泡图。</p>
-<p class="note" id="fundNote">数据源及更新日期读取中。</p>
-</section>
 <section class="panel section" id="autoBasisPanel">
 <h2>自动动态基差估值模型 · 当前实际主力合约</h2>
 <div class="resultgrid">
@@ -172,16 +173,33 @@ async function loadFundamentals(){
   const okStatus=s=>s==="ok"||s==="stale";
   byId("spotMedian").textContent=okStatus(spot.status)&&spot.median_7d_yuan_per_ton!=null?fmt(spot.median_7d_yuan_per_ton)+" 元/吨"+(spot.status==="stale"?"（沿用旧值）":""):"暂无可核实的7日统计";
   byId("spotMean").textContent=okStatus(spot.status)&&spot.latest_yuan_per_ton!=null?fmt(spot.latest_yuan_per_ton)+" 元/吨 · "+(spot.latest_date||"日期未知")+(spot.status==="stale"?"（旧）":""):"暂不可用";
-  const valueKeys=item=>Object.keys(item.latest||{}).filter(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&item.latest[k]!=null&&Number.isFinite(Number(item.latest[k])));
-  const rows=Object.entries(series).map(([name,item])=>{
-   const latest=item.latest||{},date=item.latest_date||"—",keys=valueKeys(item);
+  const valueKeys=latest=>Object.keys(latest||{}).filter(k=>!["date","日期","时间","日期时间","周期"].includes(k)&&latest[k]!=null&&Number.isFinite(Number(latest[k])));
+  const renderIndustryRow=(label,item,latestOverride=null,changesOverride=null)=>{
+   if(!item)return "<tr><td>"+esc(label)+"</td><td>—</td><td>暂无有效读数</td><td>—</td><td>不可用 · 缺少数据</td></tr>";
+   const latest=latestOverride||item.latest||{},date=item.latest_date||latest.date||latest["日期"]||"—",keys=valueKeys(latest);
    const values=keys.map(k=>esc(k)+"："+fmt(latest[k])+" "+esc((item.units||{})[k]||"")).join("；")||"暂无有效读数";
-   const changes=Object.entries(item.changes||{}).filter(([k,v])=>v&&v.change_pct!==null&&v.change_pct!==undefined).map(([k,v])=>esc(k)+"："+(v.change_pct>0?"+":"")+fmt(v.change_pct)+"%（"+(v.change>0?"+":"")+fmt(v.change)+" "+esc((item.units||{})[k]||"")+"）").join("；")||"暂缺可比数据";
+   const changeSource=changesOverride||item.changes||{};
+   const changes=Object.entries(changeSource).filter(([k,v])=>v&&v.change_pct!==null&&v.change_pct!==undefined).map(([k,v])=>esc(k)+"："+(v.change_pct>0?"+":"")+fmt(v.change_pct)+"%（"+(v.change>0?"+":"")+fmt(v.change)+" "+esc((item.units||{})[k]||"")+"）").join("；")||"暂缺可比数据";
    const status=item.status==="ok"?"正常":item.status==="stale"?"沿用旧数据":"不可用";
-   return "<tr><td>"+esc(name)+"</td><td>"+esc(date)+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+status+" · "+esc(dataFreshnessLabel(date))+(item.frequency?" · "+esc(item.frequency):"")+(item.source?" · "+esc(item.source):"")+"</td></tr>";
-  });
+   return "<tr><td>"+esc(label)+"</td><td>"+esc(date)+"</td><td>"+values+"</td><td>"+changes+"</td><td>"+status+" · "+esc(dataFreshnessLabel(date))+(item.frequency?" · "+esc(item.frequency):"")+(item.source?" · "+esc(item.source):"")+"</td></tr>";
+  };
+  const capacity=series["供需-生猪产能"];
+  const capacityLatest={...(capacity?.latest||{})};delete capacityLatest["能繁母猪存栏"];
+  const capacityChanges={...(capacity?.changes||{})};delete capacityChanges["能繁母猪存栏"];
+  const sowValue=capacity?.latest?.["能繁母猪存栏"];
+  const sowItem=capacity?{...capacity,latest:sowValue==null?{}:{value:sowValue},units:{value:capacity.units?.["能繁母猪存栏"]||"万头"},changes:capacityChanges["能繁母猪存栏"]?{value:capacityChanges["能繁母猪存栏"]}:{}}:null;
+  const rows=[
+   renderIndustryRow("外三元生猪价格",series["外三元生猪价格"]),
+   renderIndustryRow("玉米价格",series["成本-玉米"]),
+   renderIndustryRow("豆粕价格",series["成本-豆粕"]),
+   renderIndustryRow("仔猪价格",series["成本-仔猪价格"]),
+   renderIndustryRow("猪粮比价",series["供需-猪粮比价"]),
+   renderIndustryRow("生猪产能",capacity,capacityLatest,capacityChanges),
+   renderIndustryRow("储备冻猪肉",series["供需-储备冻猪肉"]),
+   renderIndustryRow("能繁母猪存栏",sowItem)
+  ];
   byId("fundRows").innerHTML=rows.length?rows.join(""):"<tr><td colspan='5' class='muted'>暂无产业指标</td></tr>";
-  byId("fundNote").textContent="数据文件生成时间："+(j.updated_at||"—")+"；本次检查时间："+(j.last_checked_at||"—")+"。已剔除用户指定的产业数据项；缺失数据不参与定价参考。各指标按实际发布频率展示，旧值会明确标注，不把检查时间当成数据日期。";
+  byId("fundNote").textContent="数据文件生成时间："+(j.updated_at||"—")+"；本次检查时间："+(j.last_checked_at||"—")+"。页面固定展示8项核心产业指标；行情宝指数及已要求删除的指标不在本表显示；缺失数据不参与定价参考。各指标按实际发布频率展示，旧值会明确标注，不把检查时间当成数据日期。";
  }catch(e){
   byId("spotMedian").textContent="暂不可用";byId("spotMean").textContent="暂不可用";
   byId("fundRows").innerHTML="<tr><td colspan='5' class='muted'>产业数据暂不可用："+String(e.message||e)+"</td></tr>";
