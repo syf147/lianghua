@@ -1,6 +1,6 @@
 {
   "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
-  "updated_at": "2026-12-13T16:35:43+08:00",
+  "updated_at": "2026-12-13T16:42:30+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
@@ -13,13 +13,30 @@
     "note": "全国外三元参考价，不等同指定交割地现货报价；用于行业基差参考，需关注地区、品级与交割标准差异。"
   },
   "warehouse_receipts": {
-    "status": "unavailable",
+    "status": "ok",
     "trade_date": "20261211",
-    "message": "最近可查询的历史仓单日报仍不可用：API Error: 大连商品交易所网站（dce.com.cn）对程序访问启用了反爬虫验证，请求被拒绝（HTTP 412），大商所相关接口暂时无法获取数据。大商所合约的成交持仓排名可改用 ak.futures_hold_pos_sina(symbol=\"多单持仓\", contract=\"M2701\", date=\"20261104\")，按单个合约查询。 (Status code: 412)"
+    "today_total": 450,
+    "change_total": null,
+    "unit": "手",
+    "source": "瓯衍生猪品种档案（第三方整理的交易所公开历史信息）",
+    "source_url": "https://data.bywl.top/variety/LH/",
+    "is_previous_day": true,
+    "note": "历史月度同期快照；非交易所直连接口，不提供可核实的日增减。",
+    "rows": [
+      {
+        "日期": "2026-12-11",
+        "主力合约": "LH2703.DCE",
+        "仓单": 450,
+        "单位": "手"
+      }
+    ]
   },
   "series": {
     "外三元生猪价格": {
       "status": "ok",
+      "units": {
+        "value": "元/公斤"
+      },
       "latest_date": "2026-12-13",
       "previous_date": "2026-12-12",
       "latest": {
@@ -758,6 +775,9 @@
     },
     "成本-玉米": {
       "status": "ok",
+      "units": {
+        "value": "元/吨"
+      },
       "latest_date": "2026-12-13",
       "previous_date": "2026-12-12",
       "latest": {
@@ -1496,6 +1516,9 @@
     },
     "成本-豆粕": {
       "status": "ok",
+      "units": {
+        "value": "元/吨"
+      },
       "latest_date": "2026-12-13",
       "previous_date": "2026-12-12",
       "latest": {
@@ -2234,6 +2257,9 @@
     },
     "成本-二元母猪价格": {
       "status": "ok",
+      "units": {
+        "value": "元/公斤"
+      },
       "latest_date": "2026-06-30",
       "previous_date": "2026-05-31",
       "latest": {
@@ -2856,6 +2882,9 @@
     },
     "成本-仔猪价格": {
       "status": "ok",
+      "units": {
+        "value": "元/公斤"
+      },
       "latest_date": "2026-08-20",
       "previous_date": "2026-08-13",
       "latest": {
@@ -3594,6 +3623,9 @@
     },
     "供需-猪粮比价": {
       "status": "ok",
+      "units": {
+        "value": "倍"
+      },
       "latest_date": "2026-08-19",
       "previous_date": "2026-08-12",
       "latest": {
@@ -4332,6 +4364,12 @@
     },
     "供需-生猪产能": {
       "status": "ok",
+      "units": {
+        "能繁母猪存栏": "万头",
+        "猪肉产量": "万吨",
+        "生猪存栏": "万头",
+        "生猪出栏": "万头"
+      },
       "latest_date": "2025年10月",
       "previous_date": "2025年三季度（末",
       "latest": {
@@ -4507,6 +4545,12 @@
     },
     "供需-饲料原料数据": {
       "status": "ok",
+      "units": {
+        "大豆进口金额": "原始统计口径",
+        "大豆播种面积": "原始统计口径",
+        "玉米进口金额": "原始统计口径",
+        "玉米播种面积": "原始统计口径"
+      },
       "latest_date": "2024",
       "previous_date": "2023",
       "latest": {
@@ -4634,6 +4678,9 @@
     },
     "供需-储备冻猪肉": {
       "status": "ok",
+      "units": {
+        "value": "万吨"
+      },
       "latest_date": "2026-08-21",
       "previous_date": "2026-08-20",
       "latest": {
@@ -5164,6 +5211,9 @@
     },
     "供需-猪肉批发价": {
       "status": "ok",
+      "units": {
+        "value": "元/公斤"
+      },
       "latest_date": "2026-08-25",
       "previous_date": "2026-08-24",
       "latest": {
@@ -5542,6 +5592,11 @@
     },
     "供需-白条肉": {
       "status": "ok",
+      "units": {
+        "白条肉平均出厂价格": "元/公斤",
+        "环比": "%",
+        "同比": "%"
+      },
       "latest_date": "2026年第33周",
       "previous_date": "2026年第32周",
       "latest": {
@@ -6652,6 +6707,9 @@
     },
     "供需-育肥猪": {
       "status": "ok",
+      "units": {
+        "benzhou": "原始统计口径"
+      },
       "latest_date": "2025-08-20",
       "previous_date": "2025-08-13",
       "latest": {
@@ -7390,6 +7448,9 @@
     },
     "供需-肉类价格指数": {
       "status": "ok",
+      "units": {
+        "value": "点"
+      },
       "latest_date": "2025-10-01",
       "previous_date": "2025-09-01",
       "latest": {
@@ -7824,6 +7885,15 @@
     },
     "行情宝生猪市场价格指数": {
       "status": "ok",
+      "units": {
+        "指数": "点",
+        "4个月均线": "点",
+        "6个月均线": "点",
+        "12个月均线": "点",
+        "预售均价": "元/公斤",
+        "成交均价": "元/公斤",
+        "成交均重": "公斤"
+      },
       "latest_date": "2026-12-07",
       "previous_date": "2026-11-30",
       "latest": {
