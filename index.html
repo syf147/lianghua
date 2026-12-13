@@ -111,7 +111,7 @@ function evaluateMarket(){
 }
 function evaluateRisk(){
  const side=byId("side").value,lots=nval("lots")||0,entry=nval("entry"),equity=nval("equity"),riskPct=nval("riskPct")||1,marginPct=nval("marginPct")||12,stopInput=nval("stopPrice"),target=nval("targetPrice"),price=currentRows.length?Number(currentRows[currentRows.length-1].close):null,atr=currentRows.length?atr14(currentRows):null;
- const multiplier=16,mark=nval("contractPrice")||price;
+ const multiplier=16,mark=nval("contractPrice");
  const dir=side==="long"?1:side==="short"?-1:0;
  const pnl=entry!==null&&mark!==null&&dir!==0?(mark-entry)*dir*lots*multiplier:null;
  const stopDist=stopInput!==null&&entry!==null?Math.abs(entry-stopInput):(atr!==null?atr*1.5:null);
@@ -127,7 +127,7 @@ function evaluateRisk(){
  byId("maxLots").textContent=maxLots===null?"请填权益/止损":maxLots+" 手";
  byId("marginValue").textContent=margin===null?"—":fmt(margin)+" 元";
  byId("rrValue").textContent=rr===null?"—":rr.toFixed(2)+" : 1";
- let verdict="请至少填写账户权益、入场价、手数，并确认实际合约价格。";
+ let verdict="请至少填写账户权益、入场价、手数和实际交易合约价格；不会用LH0连续价格替代具体合约价格计算盈亏。";
  if(entry!==null&&equity!==null&&mark!==null&&stopDist!==null){
   const riskRatio=budget>0?stopLoss/budget:null;
   verdict="风险预算："+fmt(budget)+" 元；按当前参数止损预计损失 "+fmt(stopLoss)+" 元。";
@@ -138,7 +138,7 @@ function evaluateRisk(){
   if(atr===null)verdict+=" 历史数据不足，ATR暂不可计算。";
  }
  byId("riskVerdict").textContent=verdict;
- byId("riskDetail").textContent="计算口径：合约乘数16吨/手；止损距离 "+(stopDist===null?"不可计算":fmt(stopDist)+" 元/吨")+"；账户风险预算 "+(budget===null?"未填写":fmt(budget)+" 元")+"。保证金按你填写的 "+marginPct+"% 估算，务必核对中信期货实际保证金和交易所临时调整。浮盈亏按最新日线收盘或手动输入的具体合约价估算，不含手续费、滑点及盘中波动。";
+ byId("riskDetail").textContent="计算口径：合约乘数16吨/手；ATR采用LH0主力连续日线作波动参考，实际合约波动可能不同；盈亏必须输入具体合约价格。止损距离 "+(stopDist===null?"不可计算":fmt(stopDist)+" 元/吨")+"；账户风险预算 "+(budget===null?"未填写":fmt(budget)+" 元")+"。保证金按你填写的 "+marginPct+"% 估算，务必核对中信期货实际保证金和交易所临时调整。浮盈亏按最新日线收盘或手动输入的具体合约价估算，不含手续费、滑点及盘中波动。";
 }
 byId("saveMarket").addEventListener("click",()=>{saveInputs();evaluateMarket();byId("marketSaved").textContent="已保存到本浏览器 · "+(byId("manualDate").value||"未填写数据日期")});
 byId("calcRisk").addEventListener("click",()=>{saveInputs();evaluateRisk()});
