@@ -151,6 +151,14 @@ POSITIONS.write_text(json.dumps(position_payload, ensure_ascii=False, indent=2),
 
 # Identify the actual active LH contract from the tradable-contract snapshot.
 # Main selection: highest open interest; use volume only when OI is unavailable.
+previous_main_payload = {}
+try:
+    previous_path = DATA / "main_contract.json"
+    if previous_path.exists():
+        previous_main_payload = json.loads(previous_path.read_text(encoding="utf-8"))
+except Exception:
+    previous_main_payload = {}
+
 main_payload = {
     "source": "新浪财经 LH 全部可交易合约快照 + 单合约历史日线",
     "updated_at": now.isoformat(timespec="seconds"),
@@ -248,6 +256,12 @@ if main_code:
     json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
 )
 
+
+if main_payload.get("status") != "ok" and previous_main_payload.get("status") == "ok" and previous_main_payload.get("rows"):
+    main_payload = previous_main_payload.copy()
+    main_payload["status"] = "stale"
+    main_payload["updated_at"] = now.isoformat(timespec="seconds")
+    main_payload["message"] = "本次主力合约行情源暂时不可用，沿用上次有效实际合约数据；图表日期为 " + str(main_payload.get("trade_date", "未知")) + "，请注意数据时效。"
 
 # Automatically refresh hog spot, cost and supply series using current AKShare names.
 fundamentals = {
