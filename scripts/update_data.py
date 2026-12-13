@@ -233,65 +233,84 @@ except Exception as exc:
 )
 
 
-# Automatically refresh livestock fundamentals and DCE LH warehouse receipts.
+# Automatically refresh hog spot, cost and supply series using current AKShare names.
 fundamentals = {
-    "source": "AKShare 生猪产业数据接口；数据项保留各自原始日期和口径",
+    "source": "AKShare futures_hog_core / futures_hog_cost / futures_hog_supply / futures_hog_spot_price",
     "updated_at": now.isoformat(timespec="seconds"),
     "status": "partial",
     "spot": {"status": "unavailable"},
     "warehouse_receipts": {"status": "unavailable"},
     "series": {},
 }
-for label in ["猪粮比价", "生猪产能数据", "仔猪价格", "饲料原料数据", "猪肉批发价"]:
-    try:
-        pig_df = ak.futures_pig_info(symbol=label)
-        if isinstance(pig_df, pd.DataFrame) and not pig_df.empty:
-            series_rows = []
-            for _, row in pig_df.tail(120).iterrows():
-                item = {str(k): clean(v) for k, v in row.items()}
-                series_rows.append(item)
-            date_col = next((k for k in ["date", "日期"] if k in pig_df.columns), None)
-            fundamentals["series"][label] = {
-                "status": "ok",
-                "latest_date": str(pig_df.iloc[-1][date_col])[:10] if date_col else None,
-                "latest": series_rows[-1],
-                "rows": series_rows,
-            }
-        else:
-            fundamentals["series"][label] = {"status": "unavailable", "message": "接口未返回记录"}
-    except Exception as exc:
-        fundamentals["series"][label] = {"status": "unavailable", "message": str(exc)[:180]}
 
+def store_series(label, frame):
+    if not isinstance(frame, pd.DataFrame) or frame.empty:
+        fundamentals["series"][label] = {"status": "unavailable", "message": "接口未返回记录"}
+        return None
+    series_rows = [{str(k): clean(v) for k, v in row.items()} for row in frame.tail(180).to_dict(orient="records")]
+    date_col = next((k for k in ["date", "日期"] if k in frame.columns), None)
+    fundamentals["series"][label] = {
+        "status": "ok",
+        "latest_date": str(frame.iloc[-1][date_col])[:10] if date_col else None,
+        "latest": series_rows[-1],
+        "rows": series_rows,
+    }
+    return series_rows
+
+# Daily national live-hog price series, yuan/kg.
 try:
-    spot_df = ak.futures_pig_rank(symbol="外三元")
-    if isinstance(spot_df, pd.DataFrame) and not spot_df.empty:
-        price_col = next((k for k in ["价格-公斤", "价格", "price"] if k in spot_df.columns), None)
-        if price_col:
-            prices = pd.to_numeric(spot_df[price_col], errors="coerce").dropna()
-            if not prices.empty:
+    hog_spot_df = ak.futures_hog_core(symbol="外三元")
+    spot_rows = store_series("外三元生猪价格", hog_spot_df)
+    if spot_rows:
+        value_col = next((k for k in ["value", "价格", "价格-公斤"] if k in hog_spot_df.columns), None)
+        if value_col:
+            vals = pd.to_numeric(hog_spot_df[value_col], errors="coerce").dropna()
+            if not vals.empty:
+                recent = vals.tail(7)
+                latest_value = float(vals.iloc[-1])
                 fundamentals["spot"] = {
                     "status": "ok",
-                    "source": "猪价网外三元省级报价排行",
-                    "sample_count": int(len(prices)),
-                    "mean_yuan_per_kg": round(float(prices.mean()), 4),
-                    "median_yuan_per_kg": round(float(prices.median()), 4),
-                    "mean_yuan_per_ton": round(float(prices.mean()) * 1000, 2),
-                    "median_yuan_per_ton": round(float(prices.median()) * 1000, 2),
-                    "collected_at": now.isoformat(timespec="seconds"),
-                    "rows": [{str(k): clean(v) for k, v in row.items()} for row in spot_df.to_dict(orient="records")],
-                    "note": "省级外三元报价的简单均值/中位数，仅作行业现货参考，不等同指定交割地现货价，不自动代入基差估值。",
+                    "source": "玄田数据外三元生猪价格（日度）",
+                    "latest_date": fundamentals["series"]["外三元生猪价格"]["latest_date"],
+                    "latest_yuan_per_kg": round(latest_value, 4),
+                    "latest_yuan_per_ton": round(latest_value * 1000, 2),
+                    "mean_7d_yuan_per_ton": round(float(recent.mean()) * 1000, 2),
+                    "median_7d_yuan_per_ton": round(float(recent.median()) * 1000, 2),
+                    "note": "全国外三元参考价，不等同指定交割地现货报价；用于行业基差参考，需关注地区、品级与交割标准差异。",
                 }
 except Exception as exc:
     fundamentals["spot"] = {"status": "unavailable", "message": str(exc)[:220]}
 
+# Cost-side indicators.
+for label in ["玉米", "豆粕", "二元母猪价格", "仔猪价格"]:
+    try:
+        store_series("成本-" + label, ak.futures_hog_cost(symbol=label))
+    except Exception as exc:
+        fundamentals["series"]["成本-" + label] = {"status": "unavailable", "message": str(exc)[:180]}
+
+# Supply, demand and industry indicators.
+for label in ["猪粮比价", "生猪产能", "饲料原料数据", "储备冻猪肉", "猪肉批发价", "白条肉", "育肥猪", "肉类价格指数"]:
+    try:
+        store_series("供需-" + label, ak.futures_hog_supply(symbol=label))
+    except Exception as exc:
+        fundamentals["series"]["供需-" + label] = {"status": "unavailable", "message": str(exc)[:180]}
+
+# Supplemental weekly spot-market index.
+try:
+    hog_index_df = ak.futures_hog_spot_price()
+    store_series("行情宝生猪市场价格指数", hog_index_df)
+except Exception as exc:
+    fundamentals["series"]["行情宝生猪市场价格指数"] = {"status": "unavailable", "message": str(exc)[:180]}
+
+# DCE warehouse receipt data. DCE currently rejects some automated requests (HTTP 412);
+# keep the status explicit rather than inferring a zero receipt balance.
 try:
     receipt_df = None
-    receipt_fn = getattr(ak, "futures_dce_warehouse_receipt", None)
+    receipt_fn = getattr(ak, "futures_warehouse_receipt_dce", None)
     if callable(receipt_fn):
-        receipt_result = receipt_fn(trade_date=latest_date)
+        receipt_result = receipt_fn(date=latest_date)
     else:
-        receipt_fn = getattr(ak, "futures_warehouse_receipt_dce", None)
-        receipt_result = receipt_fn(date=latest_date) if callable(receipt_fn) else None
+        receipt_result = None
     if isinstance(receipt_result, dict):
         matches = [v for k, v in receipt_result.items() if "生猪" in str(k) or "LH" in str(k).upper()]
         receipt_df = pd.concat([v for v in matches if isinstance(v, pd.DataFrame)], ignore_index=True) if matches else None
@@ -306,17 +325,62 @@ try:
         today_key = next((k for k in receipt_df.columns if "今日仓单量" in str(k)), None)
         change_key = next((k for k in receipt_df.columns if "增减" in str(k)), None)
         fundamentals["warehouse_receipts"] = {
-            "status": "ok",
-            "trade_date": latest_date,
+            "status": "ok", "trade_date": latest_date,
             "source": "大连商品交易所仓单日报（AKShare接口）",
             "today_total": sum(float(row[today_key]) for row in detail_rows if today_key and row.get(today_key) is not None),
             "change_total": sum(float(row[change_key]) for row in detail_rows if change_key and row.get(change_key) is not None),
-            "unit": "按交易所原始字段口径；以原始行展示为准",
-            "rows": receipt_rows,
+            "unit": "按交易所原始字段口径；以原始行展示为准", "rows": receipt_rows,
         }
 except Exception as exc:
     fundamentals["warehouse_receipts"] = {"status": "unavailable", "trade_date": latest_date, "message": str(exc)[:240]}
 
+# Dynamic basis: align daily external-hog spot data with the actual main-contract daily close.
+basis_payload = {"status": "unavailable", "message": "缺少同日现货或实际合约数据，暂不计算基差估值。"}
+try:
+    spot_series = fundamentals["series"].get("外三元生猪价格", {})
+    spot_history = spot_series.get("rows", [])
+    main_history = main_payload.get("rows", [])
+    spot_map = {}
+    for item in spot_history:
+        d = str(item.get("date", item.get("日期", ""))).replace("-", "")[:8]
+        v = item.get("value")
+        if d and v is not None:
+            spot_map[d] = float(v) * 1000
+    aligned = []
+    for item in main_history:
+        d = str(item.get("date", "")).replace("-", "")[:8]
+        if d in spot_map and item.get("close") is not None:
+            fut = float(item["close"])
+            spot_price = spot_map[d]
+            aligned.append({"date": d, "spot": spot_price, "future": fut, "basis": spot_price - fut})
+    if aligned:
+        recent = aligned[-20:]
+        basis_values = [x["basis"] for x in recent]
+        expected = float(pd.Series(basis_values).median())
+        current = aligned[-1]
+        std = float(pd.Series(basis_values).std(ddof=0))
+        fair = current["spot"] - expected
+        basis_payload = {
+            "status": "ok",
+            "trade_date": current["date"],
+            "spot_yuan_per_ton": round(current["spot"], 2),
+            "future_close_yuan_per_ton": round(current["future"], 2),
+            "current_basis_yuan_per_ton": round(current["basis"], 2),
+            "expected_basis_20d_median_yuan_per_ton": round(expected, 2),
+            "fair_future_yuan_per_ton": round(fair, 2),
+            "valuation_gap_yuan_per_ton": round(current["future"] - fair, 2),
+            "basis_zscore_20d": round((current["basis"] - expected) / std, 3) if std > 0 else None,
+            "matched_days": len(aligned),
+            "method": "全国外三元日度参考价（元/公斤×1000）与当前主力实际合约日线按日期匹配；预期基差取最近20个匹配交易日基差中位数。",
+            "warning": "全国外三元价格不是指定交割地交割品现货价；该估值是行业参考，不可替代交割地区基差。",
+        }
+except Exception as exc:
+    basis_payload = {"status": "unavailable", "message": str(exc)[:220]}
+main_payload["basis"] = basis_payload
+
+(DATA / "main_contract.json").write_text(
+    json.dumps(main_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+)
 (DATA / "fundamentals.json").write_text(
     json.dumps(fundamentals, ensure_ascii=False, indent=2), encoding="utf-8"
 )
