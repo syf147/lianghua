@@ -2,6 +2,20 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LH 生猪期货短线研究终端</title><style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#91a4bf;--text:#e8effa;--green:#32c48d;--red:#ff7272;--blue:#73a7ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#09111e,#101d31);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:var(--text)}header{padding:26px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0d1728}h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:var(--muted)}main{max-width:1180px;margin:24px auto;padding:0 18px}.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:7px}.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}.wide{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.muted{color:var(--muted)}.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:#20334d;color:#b9d3f7;font-size:12px}.warn{padding:12px;border:1px solid #765d2d;background:#382e1a;border-radius:10px;color:#f4d18c}.chart{width:100%;height:260px}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:right;padding:9px;border-bottom:1px solid var(--line)}.table th:first-child,.table td:first-child{text-align:left}footer{max-width:1180px;margin:28px auto;padding:0 18px 30px;color:var(--muted);font-size:12px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.wide{grid-template-columns:1fr}.metric strong{font-size:20px}}
+
+/* decision dashboard */
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{width:100%;background:#0b1525;color:var(--text);border:1px solid #344762;border-radius:8px;padding:10px;font:inherit;min-width:0}
+.field input:focus,.field select:focus{outline:1px solid var(--blue)}
+.actionbtn{background:#315d96;color:white;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
+.resultgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.result{background:#0c1728;border:1px solid var(--line);border-radius:10px;padding:12px}
+.result small{color:var(--muted);display:block}.result b{font-size:19px;display:block;margin-top:5px}
+.good{color:var(--green)}.bad{color:var(--red)}.neutral{color:#f0c674}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:760px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.resultgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.formgrid,.resultgrid{grid-template-columns:1fr}}
 </style></head><body><header><h1>LH 生猪期货短线研究终端</h1><p>生猪主力连续 · 历史日线分析 · 1—5个交易日观察周期</p></header><main>
 <div class="status"><span>数据模式：历史日线（非实时行情）</span><span id="updated">正在读取数据…</span></div>
 <div id="notice" class="warn">正在读取仓库中的历史行情数据。首次部署前需运行数据更新任务。</div>
@@ -11,6 +25,62 @@
 <section class="wide section"><div class="panel"><h2>历史收盘走势 <span class="tag">LH 主力连续</span></h2><canvas id="chart" class="chart"></canvas></div><div class="panel"><h2>技术指标</h2><p>MA5：<b id="ma5">—</b></p><p>MA10：<b id="ma10">—</b></p><p>MA20：<b id="ma20">—</b></p><p>RSI(14)：<b id="rsi">—</b></p><p>MACD：<b id="macd">—</b></p><p class="muted">指标基于已获取的日线收盘价计算。</p></div></section>
 <section class="panel section"><h2>最近交易日行情</h2><div style="overflow:auto"><table class="table"><thead><tr><th>日期</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>成交量</th><th>持仓量</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="muted">暂无行情数据</td></tr></tbody></table></div></section>
 <section class="panel section"><h2>短线研判说明</h2><p id="analysis" class="muted">待数据加载后，根据均线、RSI、MACD及价格变化生成观察信号。</p><p class="muted">本页面为研究工具，不构成投资建议。主力连续合约为拼接序列，换月附近需留意基差及合约切换影响。</p></section>
+
+<section class="panel section">
+<h2>实际交易合约与现货基差</h2>
+<p class="note">LH0 是主力连续序列，不是可直接下单的合约。请按行情软件核对实际主力合约月份；下方价格输入用于补充尚未接入的具体合约和现货数据。</p>
+<div class="formgrid">
+<div class="field"><label for="contract">实际交易合约</label><select id="contract"><option value="">请选择合约月份</option><option>LH2701</option><option>LH2703</option><option>LH2705</option><option>LH2707</option><option>LH2709</option><option>LH2711</option><option>LH2801</option><option>LH2803</option><option>LH2805</option><option>LH2807</option><option>LH2809</option><option>LH2811</option></select></div>
+<div class="field"><label for="contractPrice">具体合约收盘/现价（元/吨）</label><input id="contractPrice" type="number" step="1" placeholder="录入具体合约价格"></div>
+<div class="field"><label for="spotPrice">现货价（元/吨）</label><input id="spotPrice" type="number" step="1" placeholder="录入同口径地区现货价"></div>
+<div class="field"><label for="spotRegion">现货地区/口径</label><input id="spotRegion" type="text" placeholder="例如：全国均价/河南外三元"></div>
+<div class="field"><label for="expectedBasis">历史/预期基差（元/吨）</label><input id="expectedBasis" type="number" step="1" placeholder="同地区、同交割月份参考值"></div>
+<div class="field"><label for="receipt">交易所仓单（张）</label><input id="receipt" type="number" step="1" placeholder="没有数据可留空"></div>
+<div class="field"><label for="receiptChange">仓单日变化（张）</label><input id="receiptChange" type="number" step="1" placeholder="增加填正数，减少填负数"></div>
+<div class="field"><label for="fundamental">供需状态</label><select id="fundamental"><option value="0">暂不判断/数据缺失</option><option value="2">供应偏紧、需求改善</option><option value="1">供应略紧</option><option value="-1">供应宽松</option><option value="-2">供应压力大、需求走弱</option></select></div>
+<div class="field"><label for="manualDate">上述补充数据日期</label><input id="manualDate" type="date"></div>
+</div>
+<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="actionbtn" id="saveMarket">保存补充数据并估值</button><span id="marketSaved" class="note">数据仅保存在当前浏览器</span></div>
+<div class="resultgrid">
+<div class="result"><small>现货基差（现货－期货）</small><b id="basisValue">—</b></div>
+<div class="result"><small>基差估值参考期货价</small><b id="fairValue">—</b></div>
+<div class="result"><small>期货相对估值</small><b id="valuationGap">—</b></div>
+</div>
+<p class="note" id="basisComment">填写现货价、具体合约价格和预期基差后，系统计算基差与估值偏离。缺少数据时不输出虚假的估值结论。</p>
+</section>
+<section class="panel section">
+<h2>个人持仓与交易风控</h2>
+<p class="note">输入账户和持仓参数，系统按生猪合约16吨/手计算盈亏、风险预算、止损参考和保证金占用。默认止损距离基于近14个交易日 ATR；可自行修改止损价。所有参数仅保存在当前浏览器。</p>
+<div class="formgrid">
+<div class="field"><label for="side">持仓方向</label><select id="side"><option value="long">多头</option><option value="short">空头</option><option value="flat">空仓/计划开仓</option></select></div>
+<div class="field"><label for="lots">持仓手数（计划手数亦可）</label><input id="lots" type="number" min="0" step="1" value="1"></div>
+<div class="field"><label for="entry">持仓均价/计划入场价（元/吨）</label><input id="entry" type="number" min="0" step="1" placeholder="输入开仓均价"></div>
+<div class="field"><label for="equity">账户权益（元）</label><input id="equity" type="number" min="0" step="1000" placeholder="输入账户权益"></div>
+<div class="field"><label for="riskPct">单笔最大风险预算（权益%）</label><input id="riskPct" type="number" min="0.1" max="5" step="0.1" value="1"></div>
+<div class="field"><label for="marginPct">期货公司保证金比例（%）</label><input id="marginPct" type="number" min="1" max="100" step="0.5" value="12"></div>
+<div class="field"><label for="stopPrice">自定义止损价（元/吨，可留空）</label><input id="stopPrice" type="number" min="0" step="1" placeholder="留空则按1.5×ATR估算"></div>
+<div class="field"><label for="targetPrice">目标价（元/吨，可留空）</label><input id="targetPrice" type="number" min="0" step="1" placeholder="用于盈亏比测算"></div>
+<div class="field"><label for="holdingDays">计划持有时间</label><select id="holdingDays"><option value="1">1个交易日</option><option value="2">2个交易日</option><option value="3" selected>3个交易日</option><option value="5">5个交易日</option><option value="10">10个交易日</option></select></div>
+</div>
+<div style="margin-top:12px"><button class="actionbtn" id="calcRisk">计算我的持仓风险</button></div>
+<div class="resultgrid">
+<div class="result"><small>浮动盈亏（未计手续费）</small><b id="pnlValue">—</b></div>
+<div class="result"><small>ATR(14) / 默认止损距离</small><b id="atrValue">—</b></div>
+<div class="result"><small>止损触发估算亏损</small><b id="stopLossValue">—</b></div>
+<div class="result"><small>风险预算允许手数</small><b id="maxLots">—</b></div>
+<div class="result"><small>估算保证金占用</small><b id="marginValue">—</b></div>
+<div class="result"><small>目标盈亏比</small><b id="rrValue">—</b></div>
+</div>
+<p id="riskVerdict" class="warn" style="margin-top:14px">填写账户权益、持仓方向、手数和入场价后生成风险判断。</p>
+<p class="note" id="riskDetail">计算口径：合约乘数16吨/手；单笔风险=止损价差×16×手数。保证金比例为估算值，请改为中信期货账户实际比例；不包含手续费、滑点、涨跌停及追加保证金风险。</p>
+</section>
+<section class="panel section">
+<h2>模型说明与信号拆解</h2>
+<p><b>采用：动态基差—供需估值框架 + 趋势确认 + ATR风险约束</b></p>
+<p class="note">估值：参考期货价 = 现货价 − 预期基差；相对估值 = 具体合约价格 − 参考期货价。正值表示期货相对估值偏贵，负值表示相对偏便宜。预期基差必须来自同地区、相近交割月份的历史统计或研究判断。</p>
+<p class="note">趋势：结合MA5/10/20、RSI、MACD、成交量和持仓量变化。供需：仅使用已核实的供应、需求和库存信息。风险：ATR衡量近期波动，不预测价格方向。各模块分别展示，不把综合分数误称为上涨概率。</p>
+<p class="note">当前自动行情仍以新浪LH0主力连续历史日线为主。实际合约逐月行情、地区现货、交易所仓单及供需序列尚未全部接入；以上补充输入不是自动抓取数据。</p>
+</section>
 </main><footer>行情来源及更新时间以 data/latest.json 中记录为准。若页面显示“数据不可用”，请检查 GitHub Actions 更新任务。此网站不提供实时行情或交易下单。</footer>
 <script>
 const fmt=v=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("zh-CN",{maximumFractionDigits:2});
@@ -18,5 +88,62 @@ function avg(a,n){return a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n}
 function ema(a,n){let k=2/(n+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
 function draw(a){const c=document.getElementById("chart"),dpr=devicePixelRatio||1,w=c.clientWidth,h=260;c.width=w*dpr;c.height=h*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,w,h);if(!a.length)return;let vals=a.map(z=>Number(z.close)),min=Math.min(...vals),max=Math.max(...vals),pad=18;x.strokeStyle="#2b3d57";for(let j=0;j<5;j++){let y=pad+j*(h-2*pad)/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}x.strokeStyle="#73a7ff";x.lineWidth=2;x.beginPath();vals.forEach((v,i)=>{let px=pad+i*(w-2*pad)/Math.max(1,vals.length-1),py=h-pad-(v-min)/(max-min||1)*(h-2*pad);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
 async function load(){try{let r=await fetch("./data/latest.json?ts="+Date.now());if(!r.ok)throw Error("行情文件尚未生成");let j=await r.json();if(!Array.isArray(j.rows)||!j.rows.length)throw Error(j.message||"暂无历史数据");let a=j.rows.slice().sort((x,y)=>String(x.date).localeCompare(String(y.date))),last=a[a.length-1],cl=a.map(x=>Number(x.close)).filter(Number.isFinite),p=cl[cl.length-2],delta=p?Number(last.close)-p:null,ma5=avg(cl,5),ma10=avg(cl,10),ma20=avg(cl,20),rsi=null;if(cl.length>=15){let up=0,dn=0;for(let i=cl.length-14;i<cl.length;i++){let d=cl[i]-cl[i-1];if(d>0)up+=d;else dn-=d}rsi=dn===0?100:100-100/(1+(up/14)/(dn/14))}let macd=cl.length>=26?ema(cl,12)-ema(cl,26):null;let score=0;if(ma5&&ma10)score+=ma5>ma10?1:-1;if(ma10&&ma20)score+=ma10>ma20?1:-1;if(delta!==null)score+=delta>0?1:-1;if(rsi!==null)score+=rsi>55?1:rsi<45?-1:0;let signal=score>=2?"偏多":score<=-2?"偏空":"观望";document.getElementById("notice").className="tag";document.getElementById("notice").textContent="数据读取成功 · "+(j.source||"历史行情数据")+" · 请核对数据日期";document.getElementById("updated").textContent="最新交易日："+last.date+" | 数据生成："+(j.updated_at||"未记录");document.getElementById("close").textContent=fmt(last.close);document.getElementById("change").textContent=delta===null?"涨跌：—":(delta>=0?"+":"")+fmt(delta)+"（"+(delta/Number(p)*100).toFixed(2)+"%）";document.getElementById("volume").textContent=fmt(last.volume);document.getElementById("hold").textContent=fmt(last.hold);document.getElementById("signal").textContent=signal;document.getElementById("score").textContent="综合观察分："+score+"/4（非概率）";document.getElementById("ma5").textContent=fmt(ma5);document.getElementById("ma10").textContent=fmt(ma10);document.getElementById("ma20").textContent=fmt(ma20);document.getElementById("rsi").textContent=fmt(rsi);document.getElementById("macd").textContent=fmt(macd);document.getElementById("analysis").textContent="当前模型倾向："+signal+"。该信号由均线排列、日涨跌、RSI共同形成，只用于筛选观察方向；需要结合具体交割合约、基差、仓单及风险控制判断。";document.getElementById("rows").innerHTML=a.slice(-10).reverse().map(z=>"<tr><td>"+z.date+"</td><td>"+fmt(z.open)+"</td><td>"+fmt(z.high)+"</td><td>"+fmt(z.low)+"</td><td>"+fmt(z.close)+"</td><td>"+fmt(z.volume)+"</td><td>"+fmt(z.hold)+"</td></tr>").join("");draw(a.slice(-80))}catch(e){document.getElementById("notice").textContent="数据尚未就绪："+e.message+"。请先配置并运行仓库中的历史行情更新任务。";document.getElementById("updated").textContent="尚无可用数据"}}
+
+function byId(id){return document.getElementById(id)}
+const localIds=["contract","contractPrice","spotPrice","spotRegion","expectedBasis","receipt","receiptChange","fundamental","manualDate","side","lots","entry","equity","riskPct","marginPct","stopPrice","targetPrice","holdingDays"];
+function restoreInputs(){try{const s=JSON.parse(localStorage.getItem("lhUserInputs")||"{}");localIds.forEach(id=>{if(s[id]!==undefined)byId(id).value=s[id]})}catch(e){}}
+function saveInputs(){const s={};localIds.forEach(id=>s[id]=byId(id).value);localStorage.setItem("lhUserInputs",JSON.stringify(s));return s}
+function nval(id){const v=Number(byId(id).value);return byId(id).value.trim()!==""&&Number.isFinite(v)?v:null}
+function atr14(rows){if(rows.length<15)return null;let tr=[];for(let i=1;i<rows.length;i++){let h=Number(rows[i].high),l=Number(rows[i].low),pc=Number(rows[i-1].close);if([h,l,pc].every(Number.isFinite))tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)))}return tr.length<14?null:tr.slice(-14).reduce((a,b)=>a+b,0)/14}
+let currentRows=[];
+function evaluateMarket(){
+ const spot=nval("spotPrice"),fp=nval("contractPrice"),eb=nval("expectedBasis");
+ const basis=spot!==null&&fp!==null?spot-fp:null;
+ const fair=spot!==null&&eb!==null?spot-eb:null;
+ const gap=fp!==null&&fair!==null?fp-fair:null;
+ byId("basisValue").textContent=basis===null?"—":fmt(basis)+" 元/吨";
+ byId("fairValue").textContent=fair===null?"—":fmt(fair)+" 元/吨";
+ byId("valuationGap").textContent=gap===null?"—":(gap>0?"+":"")+fmt(gap)+" 元/吨";
+ byId("valuationGap").className=gap===null?"":gap>0?"bad":"good";
+ let c="请补齐现货价、具体合约价格和同口径预期基差。";
+ if(basis!==null&&eb!==null&&gap!==null){c="当前基差 "+fmt(basis)+" 元/吨；相对预期基差对应的估值偏离 "+fmt(gap)+" 元/吨。"+(gap>0?"期货相对参考估值偏贵。":gap<0?"期货相对参考估值偏便宜。":"期货接近参考估值。")+" 该结论对地区、质量、交割月份和数据日期敏感。"}
+ byId("basisComment").textContent=c;
+}
+function evaluateRisk(){
+ const side=byId("side").value,lots=nval("lots")||0,entry=nval("entry"),equity=nval("equity"),riskPct=nval("riskPct")||1,marginPct=nval("marginPct")||12,stopInput=nval("stopPrice"),target=nval("targetPrice"),price=currentRows.length?Number(currentRows[currentRows.length-1].close):null,atr=currentRows.length?atr14(currentRows):null;
+ const multiplier=16,mark=nval("contractPrice")||price;
+ const dir=side==="long"?1:side==="short"?-1:0;
+ const pnl=entry!==null&&mark!==null&&dir!==0?(mark-entry)*dir*lots*multiplier:null;
+ const stopDist=stopInput!==null&&entry!==null?Math.abs(entry-stopInput):(atr!==null?atr*1.5:null);
+ const stopLoss=stopDist!==null?stopDist*lots*multiplier:null;
+ const budget=equity!==null?equity*riskPct/100:null;
+ const maxLots=budget!==null&&stopDist>0?Math.floor(budget/(stopDist*multiplier)):null;
+ const margin=mark!==null?mark*multiplier*lots*marginPct/100:null;
+ const rr=entry!==null&&target!==null&&stopDist>0?Math.abs(target-entry)/stopDist:null;
+ byId("pnlValue").textContent=pnl===null?"—":(pnl>=0?"+":"")+fmt(pnl)+" 元";
+ byId("pnlValue").className=pnl===null?"":pnl>=0?"good":"bad";
+ byId("atrValue").textContent=atr===null?"历史数据不足":fmt(atr)+" / "+(stopDist===null?"—":fmt(stopDist))+" 元/吨";
+ byId("stopLossValue").textContent=stopLoss===null?"—":fmt(stopLoss)+" 元";
+ byId("maxLots").textContent=maxLots===null?"请填权益/止损":maxLots+" 手";
+ byId("marginValue").textContent=margin===null?"—":fmt(margin)+" 元";
+ byId("rrValue").textContent=rr===null?"—":rr.toFixed(2)+" : 1";
+ let verdict="请至少填写账户权益、入场价、手数，并确认实际合约价格。";
+ if(entry!==null&&equity!==null&&mark!==null&&stopDist!==null){
+  const riskRatio=budget>0?stopLoss/budget:null;
+  verdict="风险预算："+fmt(budget)+" 元；按当前参数止损预计损失 "+fmt(stopLoss)+" 元。";
+  if(maxLots!==null&&lots>maxLots)verdict+=" 当前手数超过风险预算允许手数（"+maxLots+"手），应优先考虑减仓或缩小止损距离；不要为了容纳仓位而随意放宽止损。";
+  else verdict+=" 当前手数未超过按该止损距离计算的风险预算上限。";
+  if(margin!==null&&equity>0&&margin/equity>0.5)verdict+=" 保证金占权益超过50%，资金缓冲偏紧。";
+  if(rr!==null&&rr<1.5)verdict+=" 目标盈亏比低于1.5，交易性价比偏弱。";
+  if(atr===null)verdict+=" 历史数据不足，ATR暂不可计算。";
+ }
+ byId("riskVerdict").textContent=verdict;
+ byId("riskDetail").textContent="计算口径：合约乘数16吨/手；止损距离 "+(stopDist===null?"不可计算":fmt(stopDist)+" 元/吨")+"；账户风险预算 "+(budget===null?"未填写":fmt(budget)+" 元")+"。保证金按你填写的 "+marginPct+"% 估算，务必核对中信期货实际保证金和交易所临时调整。浮盈亏按最新日线收盘或手动输入的具体合约价估算，不含手续费、滑点及盘中波动。";
+}
+byId("saveMarket").addEventListener("click",()=>{saveInputs();evaluateMarket();byId("marketSaved").textContent="已保存到本浏览器 · "+(byId("manualDate").value||"未填写数据日期")});
+byId("calcRisk").addEventListener("click",()=>{saveInputs();evaluateRisk()});
+localIds.forEach(id=>byId(id).addEventListener("change",()=>{saveInputs();evaluateMarket()}));
+restoreInputs();
+
 load();window.addEventListener("resize",()=>load());
 </script></body></html>
