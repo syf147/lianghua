@@ -469,19 +469,29 @@ def store_series(label, frame):
                  "周度" if label in ["成本-二元母猪价格", "成本-仔猪价格", "供需-白条肉", "行情宝生猪市场价格指数"] else
                  "月度" if label == "供需-肉类价格指数" else
                  "不定期发布" if label == "供需-储备冻猪肉" else "日度")
-    stale_after = 160 if frequency == "季度/累计" else 550 if frequency == "年度" else 70 if frequency == "月度" else 21 if frequency == "周度" else 4
+    stale_after = 160 if frequency == "季度/累计" else 550 if frequency == "年度" else 70 if frequency == "月度" else 90 if frequency == "不定期发布" else 21 if frequency == "周度" else 4
     data_status = "ok" if age_days <= stale_after else "stale"
     # A successful fetch of an old API snapshot does not make old observations current.
+    source_name = previous_item.get("source")
+    if not source_name:
+        if label.startswith("成本-"):
+            source_name = "AKShare futures_hog_cost（第三方数据接口）"
+        elif label.startswith("供需-"):
+            source_name = "AKShare futures_hog_supply（第三方数据接口）"
+        elif label == "行情宝生猪市场价格指数":
+            source_name = "AKShare futures_hog_spot_price（行情宝周度指标）"
+        elif label == "外三元生猪价格":
+            source_name = "AKShare futures_hog_core（第三方日度参考）"
     fundamentals["series"][label] = {
         "status": data_status, "frequency": frequency, "units": field_units,
         "latest_date": latest_iso or str(raw_latest_date),
         "latest_period": str(raw_latest_date),
         "previous_date": previous_iso or (str(raw_previous_date) if raw_previous_date else None),
         "latest": latest_row, "changes": changes, "rows": series_rows,
-        "source": previous_item.get("source"),
+        "source": source_name,
         "last_checked_at": now.isoformat(timespec="seconds"),
     }
-    fundamentals["fetch_status"][label] = {"checked_at": now.isoformat(timespec="seconds"), "status": data_status}
+    fundamentals["fetch_status"][label] = {"checked_at": now.isoformat(timespec="seconds"), "status": data_status, "source": source_name}
     return series_rows
 
 
