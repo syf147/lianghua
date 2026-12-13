@@ -1,6 +1,6 @@
 {
   "source": "AKShare hog spot/cost/supply endpoints; supplemental market index",
-  "updated_at": "2026-12-13T17:12:33+08:00",
+  "updated_at": "2026-12-13T17:13:48+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
@@ -10,7 +10,7 @@
     "latest_yuan_per_ton": 9500.0,
     "mean_7d_yuan_per_ton": null,
     "median_7d_yuan_per_ton": null,
-    "last_checked_at": "2026-12-13T17:12:33+08:00",
+    "last_checked_at": "2026-12-13T17:13:48+08:00",
     "note": "第三方全国基准日度参考价，非指定交割地区交割品现货报价；地区、品级与交割标准存在差异。"
   },
   "warehouse_receipts": {
@@ -1500,7 +1500,7 @@
           "value": 2179.0
         }
       ],
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "成本-豆粕": {
       "status": "ok",
@@ -2983,7 +2983,7 @@
           "value": 3240.0
         }
       ],
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "成本-二元母猪价格": {
       "status": "stale",
@@ -3612,7 +3612,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "成本-仔猪价格": {
       "status": "stale",
@@ -5097,7 +5097,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-猪粮比价": {
       "status": "ok",
@@ -6380,7 +6380,7 @@
           "value": 4.36
         }
       ],
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-生猪产能": {
       "status": "ok",
@@ -6389,7 +6389,9 @@
         "能繁母猪存栏": "万头",
         "猪肉产量": "万吨",
         "生猪存栏": "万头",
-        "生猪出栏": "万头"
+        "生猪出栏": "万头",
+        "生猪出栏（前三季度累计）": "万头",
+        "猪肉产量（前三季度累计）": "万吨"
       },
       "latest_date": "2026-09-30",
       "latest_period": "2026年三季度（末）",
@@ -6573,8 +6575,8 @@
           "猪肉产量（前三季度累计）": 4508
         }
       ],
-      "source": "国家统计局2026年前三季度畜牧业生产数据",
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "source": "国家统计局2026年前三季度畜牧业生产数据（2026-10-20发布）",
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-饲料原料数据": {
       "status": "stale",
@@ -6711,7 +6713,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-储备冻猪肉": {
       "status": "stale",
@@ -7248,7 +7250,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-猪肉批发价": {
       "status": "stale",
@@ -7633,7 +7635,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-白条肉": {
       "status": "stale",
@@ -9862,7 +9864,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-育肥猪": {
       "status": "stale",
@@ -11347,7 +11349,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "供需-肉类价格指数": {
       "status": "stale",
@@ -11788,7 +11790,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "行情宝生猪市场价格指数": {
       "status": "stale",
@@ -15505,7 +15507,7 @@
         }
       ],
       "source": null,
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     },
     "外三元生猪价格": {
       "status": "ok",
@@ -16988,10 +16990,10 @@
           "value": 9.5
         }
       ],
-      "last_checked_at": "2026-12-13T17:12:33+08:00"
+      "last_checked_at": "2026-12-13T17:13:48+08:00"
     }
   },
-  "last_checked_at": "2026-12-13T17:12:33+08:00",
+  "last_checked_at": "2026-12-13T17:13:48+08:00",
   "fetch_status": {
     "spot": {
       "checked_at": "2026-12-13T17:08:03+08:00",
@@ -16999,62 +17001,62 @@
       "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Max retries exceeded with url: /data/getzhujiahitsdata?ptype=1&areano=-1&datetype=0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='xt.yangzhu.vip', port=443) at 0x76e1b0159c90>, '"
     },
     "成本-玉米": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-豆粕": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-二元母猪价格": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "成本-仔猪价格": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "供需-猪粮比价": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "供需-生猪产能": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "ok"
     },
     "供需-饲料原料数据": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "供需-储备冻猪肉": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "供需-猪肉批发价": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "供需-白条肉": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "供需-育肥猪": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "供需-肉类价格指数": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "行情宝生猪市场价格指数": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "stale"
     },
     "外三元生猪价格": {
-      "checked_at": "2026-12-13T17:12:33+08:00",
+      "checked_at": "2026-12-13T17:13:48+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     }
