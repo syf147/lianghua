@@ -1,3 +1,0 @@
-git clone https://github.com/ValueCell-ai/valuecell.git
-cd valuecell
-cp .env.example .env
