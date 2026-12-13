@@ -17,7 +17,7 @@
 @media(max-width:760px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.resultgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.formgrid,.resultgrid{grid-template-columns:1fr}}
 .bubble-fold{margin-top:14px;border:1px solid #263954;border-radius:12px;padding:10px 14px;background:#0d192b}.bubble-fold summary{cursor:pointer;font-weight:650;color:#b9d4ff}.spread-table{margin-top:10px}.industry-bubbles{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:18px 10px;border:1px solid #263954;border-radius:16px;background:radial-gradient(circle at center,#14253c,#0b1422);min-height:190px}.industry-bubble{width:var(--bubble-size);height:var(--bubble-size);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);animation:bubbleDrift 5.5s ease-in-out infinite;overflow:hidden}.industry-bubble.up{background:radial-gradient(circle at 35% 25%,rgba(255,193,107,.6),rgba(70,40,28,.8))}.industry-bubble.down{background:radial-gradient(circle at 35% 25%,rgba(75,211,169,.55),rgba(20,55,56,.85))}.industry-bubble.flat{background:radial-gradient(circle at 35% 25%,rgba(111,160,255,.5),rgba(22,37,67,.85))}.industry-bubble .bubble-name{font-size:12px;font-weight:650}.industry-bubble .bubble-weight{font-size:19px;margin:4px 0}.industry-bubble .bubble-change{font-size:11px}@keyframes bubbleDrift{0%,100%{translate:0 0}50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.industry-bubble{animation:none}}</style></head><body><header><h1>LH 生猪期货短线研究终端</h1><p>实际主力交割合约 · LH0连续序列辅助 · 历史日线自动更新 · 1—5个交易日观察周期</p></header><main>
-<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">启动后台更新当日数据</button></span></div><p class="note" id="refreshHelp">点击后打开GitHub后台更新任务页面；登录GitHub后点击“Run workflow”启动抓取。完成后回到本页刷新即可。网页为静态托管，不在浏览器中保存GitHub密钥。</p>
+<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">启动后台更新当日数据</button></span></div><p class="note" id="refreshHelp">网页内更新通过独立安全代理触发后台任务；不会跳转到GitHub，也不会把密钥保存在浏览器。</p><div id="turnstileWidget" style="margin:8px 0"></div><p class="note" id="updateStatus">网页内更新接口配置状态：等待检查。</p>
 <div id="notice" class="warn">正在读取自动更新的历史行情与实际合约数据。</div>
 <section class="hero-contract"><div><small>当前实际主力合约 · 大商所 LH</small><div class="main-code" id="mainContractCode">识别中…</div><span class="tag" id="mainContractTag">等待合约数据</span></div><div><small>实际合约收盘价</small><b id="mainContractPrice">—</b></div><div><small>当日涨跌</small><b id="mainContractChange">—</b></div><div><small>成交量 / 持仓量</small><b id="mainContractActivity">—</b></div><div><small>实际合约数据日期</small><b id="mainContractDate">—</b></div></section>
 <section class="panel section" id="fundamentalsPanel">
@@ -75,14 +75,15 @@
 </section>
 <section class="panel section">
 <h2>自动开仓 / 持仓离场判断</h2>
-<p class="note">系统自动读取当前实际主力合约、技术趋势、动态基差和产业指标。你只需选择方向、填写手数和开仓均价；空仓时选择“空仓/评估开仓”。</p>
-<div class="formgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-<div class="field"><label for="side">当前状态 / 方向</label><select id="side"><option value="flat">空仓 / 评估开仓</option><option value="long">持有多单</option><option value="short">持有空单</option></select></div>
+<p class="note">先选择具体交割合约月份，系统将使用该合约自己的历史日线、均线、RSI和同日现货基差分别判断开仓方向与持仓离场。空仓时选择“空仓 / 评估开仓”；持仓时填写该合约的开仓均价和手数。所有信号基于最近已完成交易日，不是盘中实时信号。</p>
+<div class="formgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="field"><label for="riskContract">判断合约月份</label><select id="riskContract"><option value="">读取可交易合约…</option></select></div>
+<div class="field"><label for="side">当前持仓状态</label><select id="side"><option value="flat">空仓 / 评估开仓</option><option value="long">持有多单</option><option value="short">持有空单</option></select></div>
 <div class="field"><label for="lots">手数</label><input id="lots" type="number" min="1" step="1" value="2"></div>
 <div class="field"><label for="entry">开仓均价（元/吨；空仓可留空）</label><input id="entry" type="number" min="0" step="1" placeholder="输入成交均价"></div>
 </div>
 <div class="resultgrid">
-<div class="result"><small>当前模型开仓判断</small><b id="openVerdict">读取行情后自动判断</b></div>
+<div class="result"><small>系统建议开仓方向</small><b id="openDirection">等待选择合约</b></div><div class="result"><small>选定合约最新收盘价</small><b id="riskContractPrice">—</b></div><div class="result"><small>选定合约模型评分 / 估值</small><b id="riskModelSummary">—</b></div><div class="result"><small>开仓条件判断</small><b id="openVerdict">读取行情后自动判断</b></div>
 <div class="result"><small>当前持仓浮动盈亏</small><b id="pnlValue">—</b></div>
 <div class="result"><small>保证金收益率估算</small><b id="marginReturnValue">—</b></div>
 <div class="result"><small>20%亏损线参考价</small><b id="marginStopPrice">—</b></div>
@@ -164,11 +165,59 @@ function dataFreshnessLabel(value){
  const days=Math.max(0,Math.floor((Date.now()-d.getTime())/86400000));
  return days>90?"数据较旧（"+days+"天）":days>30?"数据滞后（"+days+"天）":"较新（"+days+"天）";
 }
-const updateBtn=byId("triggerUpdate");if(updateBtn)updateBtn.addEventListener("click",()=>{window.open("https://github.com/syf147/lianghua/actions/workflows/update-data.yml","_blank","noopener");byId("refreshHelp").textContent="已打开GitHub后台任务页。请在页面中点击 Run workflow；任务完成后回到本页按 Ctrl+F5 刷新。"});
+const UPDATE_PROXY_URL="";
+const TURNSTILE_SITE_KEY="";
+function updateMessage(message){const el=byId("updateStatus");if(el)el.textContent=message}
+function initUpdateProxy(){
+ const btn=byId("triggerUpdate");
+ if(!UPDATE_PROXY_URL||!TURNSTILE_SITE_KEY){
+  updateMessage("网页内更新接口尚未完成一次性安全配置。请按仓库 worker/README.md 配置更新代理；未配置前，按钮不会跳转GitHub，也不会泄露密钥。");
+  if(btn)btn.textContent="网页内更新（待配置安全接口）";
+  return;
+ }
+ const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
+ script.onload=()=>{if(window.turnstile){turnstileWidgetId=window.turnstile.render("#turnstileWidget",{sitekey:TURNSTILE_SITE_KEY,callback:t=>{turnstileToken=t;updateMessage("安全验证已通过，可以直接在本页启动更新。");},"expired-callback":()=>{turnstileToken=null;updateMessage("验证已过期，请重新验证。");},"error-callback":()=>{turnstileToken=null;updateMessage("安全验证暂不可用，请刷新后重试。");}})}};
+ script.onerror=()=>updateMessage("安全验证组件加载失败，请检查网络后刷新。");
+ document.head.appendChild(script);
+ if(btn)btn.textContent="直接更新产业与期货数据";
+}
+async function pollUpdateStatus(after){
+ const btn=byId("triggerUpdate"),started=Date.now();
+ try{
+  const r=await fetch(UPDATE_PROXY_URL.replace(/\\/$/,"")+"/status?after="+encodeURIComponent(after)+"&ts="+Date.now(),{cache:"no-store"});
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error||"读取更新状态失败");
+  if(j.status==="completed"){
+   if(j.conclusion==="success"){
+    updateMessage("后台更新成功，正在读取最新数据…");
+    await loadFundamentals();await load();
+    updateMessage("更新完成 · 数据已在本页刷新。请核对各指标实际发布日期。");
+   }else updateMessage("后台更新未成功："+(j.conclusion||"未知结果")+"；请检查数据源状态。");
+   if(btn)btn.disabled=false;
+   if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+   turnstileToken=null;return;
+  }
+  if(Date.now()-started>12*60*1000){updateMessage("更新仍在运行；可稍后点击“检查更新状态”，不会重复启动任务。");if(btn)btn.disabled=false;return}
+  updateMessage(j.status==="pending"?"已提交，正在等待后台任务启动…":"后台正在抓取数据："+(j.status||"运行中"));
+  setTimeout(()=>pollUpdateStatus(after),5000);
+ }catch(e){updateMessage("读取后台状态失败："+String(e.message||e));if(btn)btn.disabled=false}
+}
+const updateBtn=byId("triggerUpdate");
+if(updateBtn)updateBtn.addEventListener("click",async()=>{
+ if(!UPDATE_PROXY_URL||!TURNSTILE_SITE_KEY){updateMessage("尚未配置网页内安全更新接口。请先完成一次 Cloudflare Worker 与 Turnstile 配置；本按钮不会跳转GitHub。");return}
+ if(!turnstileToken){updateMessage("请先完成上方安全验证。");return}
+ updateBtn.disabled=true;updateMessage("正在向安全更新接口提交任务…");
+ try{
+  const r=await fetch(UPDATE_PROXY_URL.replace(/\\/$/,"")+"/trigger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turnstileToken})});
+  const j=await r.json();if(!r.ok)throw Error(j.error||"未能启动后台更新");
+  turnstileToken=null;updateMessage("后台更新任务已接收，正在本页跟踪进度…");pollUpdateStatus(j.triggered_at);
+ }catch(e){updateMessage("启动失败："+String(e.message||e));updateBtn.disabled=false;if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId)}
+});
 async function loadFundamentals(){
  try{
   const r=await fetch("./data/fundamentals.json?ts="+Date.now());if(!r.ok)throw Error("产业数据文件尚未生成");
   const j=await r.json(),spot=j.spot||{},series=j.series||{};
+   riskSpotRows=Array.isArray(series["外三元生猪价格"]?.rows)?series["外三元生猪价格"].rows:[];
   const excludedSeries=new Set(["成本-二元母猪价格","供需-白条肉","供需-育肥猪","供需-猪肉批发价","供需-饲料原料数据","供需-肉类价格指数"]);
   excludedSeries.forEach(name=>delete series[name]);
   const okStatus=s=>s==="ok"||s==="stale";
@@ -212,6 +261,7 @@ async function loadMainContract(){
  try{
   const r=await fetch("./data/main_contract.json?ts="+Date.now());if(!r.ok)throw Error("实际主力合约文件尚未生成");
   const j=await r.json(),code=j.main_contract,rows=Array.isArray(j.rows)?j.rows:[];
+  currentMainPayload=j;currentContractHistories=j.contract_histories||{};setupRiskContractOptions(j,code);
   if(!code||!rows.length)throw Error(j.message||"未识别实际主力合约");
   const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null,chg=prev&&prev.close!=null?Number(last.close)-Number(prev.close):null;
   byId("mainContractCode").textContent=code;byId("mainContractTag").textContent=(j.status==="stale"?"上次有效数据 · ":((j.selection_method||"持仓量最大识别")+" · "))+(j.trade_date||last.date);
@@ -278,12 +328,12 @@ async function loadMainContract(){
 async function load(){try{let r=await fetch("./data/latest.json?ts="+Date.now());if(!r.ok)throw Error("行情文件尚未生成");let j=await r.json();if(!Array.isArray(j.rows)||!j.rows.length)throw Error(j.message||"暂无历史数据");let a=j.rows.slice().sort((x,y)=>String(x.date).localeCompare(String(y.date))),last=a[a.length-1];currentRows=a,cl=a.map(x=>Number(x.close)).filter(Number.isFinite),p=cl[cl.length-2],delta=p?Number(last.close)-p:null,ma5=avg(cl,5),ma10=avg(cl,10),ma20=avg(cl,20),rsi=null;if(cl.length>=15){let up=0,dn=0;for(let i=cl.length-14;i<cl.length;i++){let d=cl[i]-cl[i-1];if(d>0)up+=d;else dn-=d}rsi=dn===0?100:100-100/(1+(up/14)/(dn/14))}let macd=cl.length>=26?ema(cl,12)-ema(cl,26):null;let score=0;if(ma5&&ma10)score+=ma5>ma10?1:-1;if(ma10&&ma20)score+=ma10>ma20?1:-1;if(delta!==null)score+=delta>0?1:-1;if(rsi!==null)score+=rsi>55?1:rsi<45?-1:0;let signal=score>=2?"偏多":score<=-2?"偏空":"观望";document.getElementById("notice").className="tag";document.getElementById("notice").textContent="数据读取成功 · "+(j.source||"历史行情数据")+" · 请核对数据日期";document.getElementById("updated").textContent="最新交易日："+last.date+" | 数据生成："+(j.updated_at||"未记录");document.getElementById("close").textContent=fmt(last.close);document.getElementById("change").textContent=delta===null?"涨跌：—":(delta>=0?"+":"")+fmt(delta)+"（"+(delta/Number(p)*100).toFixed(2)+"%）";document.getElementById("volume").textContent=fmt(last.volume);document.getElementById("hold").textContent=fmt(last.hold);document.getElementById("signal").textContent=signal;document.getElementById("score").textContent="综合观察分："+score+"/4（非概率）";document.getElementById("ma5").textContent=fmt(ma5);document.getElementById("ma10").textContent=fmt(ma10);document.getElementById("ma20").textContent=fmt(ma20);document.getElementById("rsi").textContent=fmt(rsi);document.getElementById("macd").textContent=fmt(macd);document.getElementById("analysis").textContent="当前模型倾向："+signal+"。该信号由均线排列、日涨跌、RSI共同形成，只用于筛选观察方向；需要结合具体交割合约、基差、仓单及风险控制判断。";document.getElementById("rows").innerHTML=a.slice(-10).reverse().map(z=>"<tr><td>"+z.date+"</td><td>"+fmt(z.open)+"</td><td>"+fmt(z.high)+"</td><td>"+fmt(z.low)+"</td><td>"+fmt(z.close)+"</td><td>"+fmt(z.volume)+"</td><td>"+fmt(z.hold)+"</td></tr>").join("");draw(a.slice(-80));await loadMainContract();evaluateRisk()}catch(e){document.getElementById("notice").textContent="数据尚未就绪："+e.message+"。请先配置并运行仓库中的历史行情更新任务。";document.getElementById("updated").textContent="尚无可用数据"}}
 
 function byId(id){return document.getElementById(id)}
-const localIds=["contract","contractPrice","spotPrice","spotRegion","expectedBasis","receipt","receiptChange","fundamental","manualDate","side","lots","entry"];
+const localIds=["contract","contractPrice","spotPrice","spotRegion","expectedBasis","receipt","receiptChange","fundamental","manualDate","riskContract","side","lots","entry"];
 function restoreInputs(){try{const s=JSON.parse(localStorage.getItem("lhUserInputs")||"{}");localIds.forEach(id=>{if(byId(id)&&s[id]!==undefined)byId(id).value=s[id]})}catch(e){}}
 function saveInputs(){const s={};localIds.forEach(id=>{if(byId(id))s[id]=byId(id).value});localStorage.setItem("lhUserInputs",JSON.stringify(s));return s}
 function nval(id){const v=Number(byId(id).value);return byId(id).value.trim()!==""&&Number.isFinite(v)?v:null}
 function atr14(rows){if(rows.length<15)return null;let tr=[];for(let i=1;i<rows.length;i++){let h=Number(rows[i].high),l=Number(rows[i].low),pc=Number(rows[i-1].close);if([h,l,pc].every(Number.isFinite))tr.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)))}return tr.length<14?null:tr.slice(-14).reduce((a,b)=>a+b,0)/14}
-let currentRows=[];let currentModelScore=null,currentRSI=null,currentMainCode=null,currentBasisGap=null,currentMainClose=null;
+let currentRows=[];let currentModelScore=null,currentRSI=null,currentMainCode=null,currentBasisGap=null,currentMainClose=null;let currentContractHistories={},riskSpotRows=[],currentMainPayload=null;let turnstileToken=null,turnstileWidgetId=null;
 function evaluateMarket(){
  const spot=nval("spotPrice"),fp=nval("contractPrice"),eb=nval("expectedBasis");
  const basis=spot!==null&&fp!==null?spot-fp:null;
@@ -297,8 +347,51 @@ function evaluateMarket(){
  if(basis!==null&&eb!==null&&gap!==null){c="当前基差 "+fmt(basis)+" 元/吨；相对预期基差对应的估值偏离 "+fmt(gap)+" 元/吨。"+(gap>0?"期货相对参考估值偏贵。":gap<0?"期货相对参考估值偏便宜。":"期货接近参考估值。")+" 该结论对地区、质量、交割月份和数据日期敏感。"}
  byId("basisComment").textContent=c;
 }
+function medianRisk(values){const a=values.filter(Number.isFinite).slice().sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function setupRiskContractOptions(payload,mainCode){
+ const sel=byId("riskContract");if(!sel)return;
+ const codes=Object.keys(payload.contract_histories||{}).filter(code=>Array.isArray(payload.contract_histories[code])&&payload.contract_histories[code].length).sort();
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem("lhUserInputs")||"{}").riskContract||""}catch(e){return ""}})();
+ const previous=sel.value;
+ sel.innerHTML='<option value="">请选择合约月份</option>'+codes.map(code=>'<option value="'+esc(code)+'">'+esc(code)+'</option>').join("");
+ const chosen=codes.includes(saved)?saved:(codes.includes(previous)?previous:(codes.includes(mainCode)?mainCode:(codes[codes.length-1]||"")));
+ sel.value=chosen;
+}
+function calculateRiskContractModel(contract){
+ const rows=(currentContractHistories[contract]||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(r=>Number.isFinite(Number(r.close)));
+ if(!rows.length)return null;
+ const last=rows[rows.length-1],previous=rows.length>1?rows[rows.length-2]:null,closes=rows.map(r=>Number(r.close));
+ const ma5=closes.length>=5?closes.slice(-5).reduce((a,b)=>a+b,0)/5:null;
+ const ma10=closes.length>=10?closes.slice(-10).reduce((a,b)=>a+b,0)/10:null;
+ const ma20=closes.length>=20?closes.slice(-20).reduce((a,b)=>a+b,0)/20:null;
+ let rsi=null;if(closes.length>=15){let up=0,down=0;for(let i=closes.length-14;i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)up+=d;else down-=d}rsi=down===0?100:100-100/(1+up/down)}
+ const dayChange=previous?Number(last.close)-Number(previous.close):null;
+ let score=null;
+ if(rows.length>=20&&rsi!==null&&dayChange!==null){
+  score=(ma5>ma10?1:-1)+(ma10>ma20?1:-1)+(dayChange>0?1:-1)+(rsi>55?1:rsi<45?-1:0);
+ }
+ const dayKey=v=>String(v||"").replace(/-/g,"").slice(0,8);
+ const spotMap=new Map();
+ riskSpotRows.forEach(r=>{const d=dayKey(r.date||r["日期"]);const v=Number(r.value??r["价格"]??r["价格-公斤"]);if(d.length===8&&Number.isFinite(v)&&v>0)spotMap.set(d,v*1000)});
+ const aligned=rows.map(r=>{const d=dayKey(r.date),spot=spotMap.get(d);return spot==null?null:{date:d,spot,future:Number(r.close),basis:spot-Number(r.close)}}).filter(Boolean);
+ let valuationGap=null,expectedBasis=null,matchedDays=0,basisDate=null,currentBasis=null;
+ if(aligned.length>=10){
+  const current=aligned[aligned.length-1],contractDate=dayKey(last.date);
+  matchedDays=Math.min(20,aligned.length);
+  if(current.date===contractDate){
+   const recent=aligned.slice(-20);
+   expectedBasis=medianRisk(recent.map(x=>x.basis));
+   currentBasis=current.basis;
+   basisDate=current.date;
+   if(expectedBasis!==null)valuationGap=current.future-(current.spot-expectedBasis);
+  }
+ }
+ return {contract,rows,last,mark:Number(last.close),date:last.date,score,rsi,ma5,ma10,ma20,dayChange,valuationGap,expectedBasis,currentBasis,matchedDays,basisDate,historyDays:rows.length};
+}
 function evaluateRisk(){
- const side=byId("side").value,lots=Math.max(1,Number(byId("lots").value)||1),entry=nval("entry"),mark=currentMainClose;
+ const contract=byId("riskContract")?.value||currentMainCode||"";
+ const model=calculateRiskContractModel(contract);
+ const side=byId("side").value,lots=Math.max(1,Number(byId("lots").value)||1),entry=nval("entry"),mark=model?model.mark:null;
  const marginPct=12,multiplier=16,dir=side==="long"?1:side==="short"?-1:0;
  const initialMargin=entry!==null&&dir!==0?entry*multiplier*lots*marginPct/100:null;
  const pnl=entry!==null&&mark!==null&&dir!==0?(mark-entry)*dir*lots*multiplier:null;
@@ -306,40 +399,63 @@ function evaluateRisk(){
  const stopPrice=entry!==null&&dir!==0?entry-dir*(entry*marginPct/100*0.20):null;
  const target50=entry!==null&&dir!==0?entry+dir*(entry*marginPct/100*0.50):null;
  const target60=entry!==null&&dir!==0?entry+dir*(entry*marginPct/100*0.60):null;
- byId("pnlValue").textContent=pnl===null?"空仓":(pnl>=0?"+":"")+fmt(pnl)+" 元";
+ byId("pnlValue").textContent=pnl===null?(side==="flat"?"空仓":"缺少合约价格/开仓价"):(pnl>=0?"+":"")+fmt(pnl)+" 元";
  byId("pnlValue").className=pnl===null?"":pnl>=0?"good":"bad";
  byId("marginReturnValue").textContent=marginReturn===null?"—":(marginReturn>=0?"+":"")+marginReturn.toFixed(2)+"%";
  byId("marginReturnValue").className=marginReturn===null?"":marginReturn>=0?"good":"bad";
  byId("marginStopPrice").textContent=stopPrice===null?"—":fmt(stopPrice)+" 元/吨";
  byId("marginTarget50").textContent=target50===null?"—":fmt(target50)+" 元/吨";
  byId("marginTarget60").textContent=target60===null?"—":fmt(target60)+" 元/吨";
- let openText="数据不足，暂不判断";
- if(currentModelScore!==null&&currentBasisGap!==null){
-  if(currentModelScore>=3&&currentBasisGap<=0&&(currentRSI===null||currentRSI<70))openText="偏多条件较充分，可考虑谨慎试仓";
-  else if(currentModelScore<=-3&&currentBasisGap>=0&&(currentRSI===null||currentRSI>30))openText="偏空条件较充分，可考虑谨慎试仓";
-  else openText="暂不建议新开仓，等待趋势与估值共振";
+ byId("riskContractPrice").textContent=model?fmt(model.mark)+" 元/吨 · "+model.date:"暂无该合约行情";
+ let direction="数据不足",openText="暂无足够历史数据，暂不判断";
+ let scoreText="—",gapText="估值偏离缺失";
+ if(model){
+  scoreText=model.score===null?"历史不足20个交易日":"评分 "+(model.score>0?"+":"")+model.score+"/4";
+  gapText=model.valuationGap===null?"估值偏离缺失":("估值偏离 "+(model.valuationGap>0?"+":"")+fmt(model.valuationGap)+" 元/吨");
+  if(model.score!==null){
+   if(model.score>=3){
+    direction="偏多";
+    if(model.valuationGap!==null&&model.valuationGap<=0&&(model.rsi===null||model.rsi<70))openText="偏多方向：趋势与估值条件一致，可考虑谨慎试仓；仍需核对交割月份、流动性和止损。";
+    else if(model.valuationGap===null)openText="趋势偏多，但所选合约缺少足够的同日基差样本；暂不确认开仓。";
+    else if(model.valuationGap>0)openText="趋势偏多，但期货相对参考估值偏贵；等待估值回归，不追多。";
+    else openText="趋势偏多，但RSI偏热；等待回落或新信号，不追高。";
+   }else if(model.score<=-3){
+    direction="偏空";
+    if(model.valuationGap!==null&&model.valuationGap>=0&&(model.rsi===null||model.rsi>30))openText="偏空方向：趋势与估值条件一致，可考虑谨慎试仓；仍需核对交割月份、流动性和止损。";
+    else if(model.valuationGap===null)openText="趋势偏空，但所选合约缺少足够的同日基差样本；暂不确认开仓。";
+    else if(model.valuationGap<0)openText="趋势偏空，但期货相对参考估值偏便宜；等待估值确认，不追空。";
+    else openText="趋势偏空，但RSI偏弱；等待反弹或新信号，不追空。";
+   }else{
+    direction="观望";
+    openText="趋势评分未达到明确方向阈值，暂不建议新开仓。";
+   }
+  }
  }
- byId("openVerdict").textContent=side==="flat"?openText:(side==="long"?"持有多单监控":"持有空单监控");
- let verdict="当前主力 "+(currentMainCode||"未知")+"；模型观察分 "+(currentModelScore===null?"—":currentModelScore+"/4")+"；估值偏离 "+(currentBasisGap===null?"—":fmt(currentBasisGap)+" 元/吨")+"。";
- if(side==="flat"){
-  verdict+=" "+openText+"。开仓判断同时要求趋势和基差估值方向一致；数据缺失时不输出开仓信号。";
- }else if(entry===null||mark===null){
-  verdict+=" 请补充开仓均价，系统即可按当前主力收盘价判断是否达到止盈止损线。";
- }else{
-  verdict+=" 当前价 "+fmt(mark)+" 元/吨，浮动盈亏 "+(pnl>=0?"+":"")+fmt(pnl)+" 元，按12%保证金率估算收益率 "+marginReturn.toFixed(2)+"%。";
-  if(marginReturn<=-20)verdict+=" 已触及20%亏损线：模型提示离场。";
-  else if(marginReturn>=60)verdict+=" 已触及60%盈利线：模型提示离场。";
-  else if(marginReturn>=50)verdict+=" 已进入50%止盈区间：模型提示止盈/减仓。";
-  else if((side==="long"&&currentModelScore!==null&&currentModelScore<=-2)||(side==="short"&&currentModelScore!==null&&currentModelScore>=2))verdict+=" 趋势评分已明显逆向：提高警惕，考虑减仓或离场。";
-  else verdict+=" 暂未触及既定止盈止损线，可继续观察。";
+ byId("openDirection").textContent=direction;
+ byId("openDirection").className=direction==="偏多"?"good":direction==="偏空"?"bad":"neutral";
+ byId("riskModelSummary").textContent=model?scoreText+" · "+(model.rsi===null?"RSI不足":"RSI "+fmt(model.rsi))+" · "+gapText+" · 基差样本 "+(model.matchedDays||0)+"日":"等待所选合约数据";
+ byId("openVerdict").textContent=side==="flat"?openText:(side==="long"?"持有多单 · 按所选合约监控":"持有空单 · 按所选合约监控");
+ let verdict="判断合约 "+(contract||"未选择")+"；";
+ if(!model)verdict+="该合约历史行情未加载，暂不能给出开仓方向或持仓离场价格。";
+ else{
+  verdict+="最新收盘 "+fmt(mark)+" 元/吨（"+model.date+"）；"+scoreText+"；RSI "+fmt(model.rsi)+"；"+gapText+"。"+openText;
+  if(side!=="flat"&&(entry===null||mark===null))verdict+=" 请补充该合约的开仓均价，以计算持仓盈亏和离场价。";
+  else if(side!=="flat"&&marginReturn!==null){
+   verdict+=" 当前浮动盈亏 "+(pnl>=0?"+":"")+fmt(pnl)+" 元，按暂估12%保证金率收益率 "+marginReturn.toFixed(2)+"%。";
+   if(marginReturn<=-20)verdict+=" 已触及20%亏损线：提示离场。";
+   else if(marginReturn>=60)verdict+=" 已触及60%盈利线：提示离场。";
+   else if(marginReturn>=50)verdict+=" 已进入50%止盈区间：提示止盈/减仓。";
+   else if((side==="long"&&model.score!==null&&model.score<=-2)||(side==="short"&&model.score!==null&&model.score>=2))verdict+=" 所选合约技术评分明显逆向：提高警惕，考虑减仓或离场。";
+   else verdict+=" 暂未触及既定止盈止损线，可继续观察。";
+  }
  }
  byId("riskVerdict").textContent=verdict;
- byId("riskDetail").textContent="计算采用生猪期货16吨/手、保证金率暂估12%；止损/止盈价由开仓价和初始保证金20%/50%/60%换算。中信期货账户实际保证金率、手续费和滑点会改变结果；请以交易账户为准。行情日期为 "+(currentMainCode||"实际主力")+" 最近已完成交易日。";
+ byId("riskDetail").textContent="离场盈亏按所选合约 "+(contract||"—")+" 最新收盘价计算；LH乘数16吨/手，保证金率暂估12%。你的20%止损、50%止盈和60%离场阈值按初始保证金收益率估算，实际中信期货保证金率、手续费和滑点会改变结果。价格和信号均为最近完成交易日数据；同日基差不足时不输出估值确认。";
 }
 byId("saveMarket").addEventListener("click",()=>{saveInputs();evaluateMarket();byId("marketSaved").textContent="已保存到本浏览器 · "+(byId("manualDate").value||"未填写数据日期")});
 
 localIds.forEach(id=>{if(byId(id))byId(id).addEventListener("change",()=>{saveInputs();evaluateMarket();evaluateRisk()})});
 restoreInputs();
 
-loadFundamentals();load();window.addEventListener("resize",()=>load());
+loadFundamentals();load();initUpdateProxy();window.addEventListener("resize",()=>load());
 </script></body></html>
