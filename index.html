@@ -221,6 +221,8 @@ async function loadMainContract(){
   if(!code||!rows.length)throw Error(j.message||"未识别实际主力合约");
   const last=rows[rows.length-1],prev=rows.length>1?rows[rows.length-2]:null,chg=prev&&prev.close!=null?Number(last.close)-Number(prev.close):null;
   byId("mainContractCode").textContent=code;byId("mainContractTag").textContent=(j.status==="stale"?"上次有效数据 · ":((j.selection_method||"持仓量最大识别")+" · "))+(j.trade_date||last.date);
+  const rollEvents=j.switch_history||[],lastRoll=rollEvents.length?rollEvents[rollEvents.length-1]:null;
+  byId("mainSwitchAlert").textContent=lastRoll?"最近一次主力切换："+lastRoll.date+" · "+lastRoll.from+" → "+lastRoll.to+"。主力切换时请核对新旧合约价差；LH0连续价格不可替代真实合约成交价。":(j.previous_main_contract?"本次识别主力："+code+"；未记录到主力切换事件。":"暂无前次主力快照，切换预警将在后续更新中建立基准。");
   byId("mainContractPrice").textContent=fmt(last.close)+" 元/吨";
   byId("mainContractChange").textContent=chg===null?"—":(chg>=0?"+":"")+fmt(chg)+" 元/吨";
   byId("mainContractChange").className=chg===null?"":chg>=0?"good":"bad";
