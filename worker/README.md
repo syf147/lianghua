@@ -39,7 +39,7 @@ const TURNSTILE_SITE_KEY="";
 - `UPDATE_PROXY_URL`：第 3 步的 Worker URL。
 - `TURNSTILE_SITE_KEY`：第 1 步的 Turnstile Site key（Site key 是公开值，可以放网页）。
 
-提交后等 GitHub Pages 部署完成。以后在网站顶部完成安全验证，再点“直接更新产业与期货数据”，页面会显示后台进度；完成后会自动重新读取最新行情和产业数据。
+提交后等 GitHub Pages 部署完成。以后在网站顶部完成安全验证，再点“更新全部数据”。页面会等待 GitHub Actions 抓取、GitHub Pages 发布，然后自动重新读取行情、产业指标和图表。
 
 ## 安全说明
 
