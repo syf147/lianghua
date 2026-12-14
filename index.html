@@ -17,7 +17,7 @@
 @media(max-width:760px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.resultgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.formgrid,.resultgrid{grid-template-columns:1fr}}
 .bubble-fold{margin-top:14px;border:1px solid #263954;border-radius:12px;padding:10px 14px;background:#0d192b}.bubble-fold summary{cursor:pointer;font-weight:650;color:#b9d4ff}.spread-table{margin-top:10px}.industry-bubbles{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:18px 10px;border:1px solid #263954;border-radius:16px;background:radial-gradient(circle at center,#14253c,#0b1422);min-height:190px}.industry-bubble{width:var(--bubble-size);height:var(--bubble-size);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);animation:bubbleDrift 5.5s ease-in-out infinite;overflow:hidden}.industry-bubble.up{background:radial-gradient(circle at 35% 25%,rgba(255,193,107,.6),rgba(70,40,28,.8))}.industry-bubble.down{background:radial-gradient(circle at 35% 25%,rgba(75,211,169,.55),rgba(20,55,56,.85))}.industry-bubble.flat{background:radial-gradient(circle at 35% 25%,rgba(111,160,255,.5),rgba(22,37,67,.85))}.industry-bubble .bubble-name{font-size:12px;font-weight:650}.industry-bubble .bubble-weight{font-size:19px;margin:4px 0}.industry-bubble .bubble-change{font-size:11px}@keyframes bubbleDrift{0%,100%{translate:0 0}50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.industry-bubble{animation:none}}</style></head><body><header><h1>LH 生猪期货短线研究终端</h1><p>实际主力交割合约 · LH0连续序列辅助 · 历史日线自动更新 · 1—5个交易日观察周期</p></header><main>
-<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">更新</button></span></div><p class="note" id="refreshHelp">数据由后台每日自动抓取最近一个已完成交易日的历史数据；点击“更新”可重新读取网站当前发布的数据，不会跳转到GitHub。</p><p class="note" id="updateStatus">后台每日自动更新；点击“更新”可重新读取最新已发布数据。</p>
+<div class="status"><span>数据模式：历史日线（最近已完成交易日）</span><span id="updated">正在读取数据…</span><span class="refresh-tools"><button class="actionbtn" id="triggerUpdate" type="button">更新全部数据</button></span></div><p class="note" id="refreshHelp">点击“更新全部数据”会启动后台抓取，完成后自动重新读取行情、产业指标和图表。首次使用请先完成上方 Cloudflare 安全验证。</p><div id="turnstileWidget" style="margin:8px 0"></div><p class="note" id="updateStatus">后台每日自动更新；按钮可手动启动完整数据抓取并等待页面发布。</p>
 <div id="notice" class="warn">正在读取自动更新的历史行情与实际合约数据。</div>
 <section class="hero-contract"><div><small>当前实际主力合约 · 大商所 LH</small><div class="main-code" id="mainContractCode">识别中…</div><span class="tag" id="mainContractTag">等待合约数据</span></div><div><small>实际合约收盘价</small><b id="mainContractPrice">—</b></div><div><small>当日涨跌</small><b id="mainContractChange">—</b></div><div><small>成交量 / 持仓量</small><b id="mainContractActivity">—</b></div><div><small>实际合约数据日期</small><b id="mainContractDate">—</b></div></section>
 <section class="panel section" id="fundamentalsPanel">
@@ -77,6 +77,8 @@
 </section>
 </main><footer>行情来源及更新时间以 data/latest.json 中记录为准。若页面显示“数据不可用”，请检查 GitHub Actions 更新任务。此网站不提供实时行情或交易下单。</footer>
 <script>
+const UPDATE_PROXY_URL = "";
+const TURNSTILE_SITE_KEY = "";
 const fmt=v=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("zh-CN",{maximumFractionDigits:2});
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function avg(a,n){return a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n}
@@ -134,21 +136,91 @@ function dataFreshnessLabel(value){
  return days>90?"数据较旧（"+days+"天）":days>30?"数据滞后（"+days+"天）":"较新（"+days+"天）";
 }
 function updateMessage(message){const el=byId("updateStatus");if(el)el.textContent=message}
+let turnstileWidgetId=null,turnstileLoadPromise=null;
+const updateProxyBase=()=>String(UPDATE_PROXY_URL||"").trim().replace(/\/+$/,"");
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function ensureTurnstileWidget(){
+ if(!updateProxyBase()||!TURNSTILE_SITE_KEY)throw Error("手动更新后台尚未配置。请按 worker/README.md 部署 Worker 并填写 Worker URL 与 Site Key。");
+ if(!window.turnstile){
+  if(!turnstileLoadPromise){
+   turnstileLoadPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async=true;script.defer=true;
+    script.onload=resolve;script.onerror=()=>reject(Error("Cloudflare 安全验证加载失败"));
+    document.head.appendChild(script);
+   });
+  }
+  await turnstileLoadPromise;
+ }
+ if(!window.turnstile)throw Error("Cloudflare 安全验证未能初始化");
+ if(turnstileWidgetId===null){
+  const host=byId("turnstileWidget");
+  if(!host)throw Error("找不到安全验证区域");
+  host.style.display="block";
+  turnstileWidgetId=window.turnstile.render(host,{sitekey:TURNSTILE_SITE_KEY,theme:"dark"});
+ }
+}
+async function updateProxyJson(path,options){
+ const response=await fetch(updateProxyBase()+path,options||{});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(payload.error||("后台请求失败（HTTP "+response.status+"）"));
+ return payload;
+}
+async function waitForUpdateRun(triggeredAt){
+ const deadline=Date.now()+8*60*1000;
+ while(Date.now()<deadline){
+  const state=await updateProxyJson("/status?after="+encodeURIComponent(triggeredAt));
+  if(state.status==="completed"){
+   if(state.conclusion!=="success")throw Error("后台更新任务未成功："+String(state.conclusion||"未知状态"));
+   return;
+  }
+  updateMessage("后台正在抓取全部行情与产业数据（"+String(state.status||"等待启动")+"）…");
+  await pause(5000);
+ }
+ throw Error("等待后台任务超时。请稍后查看 GitHub Actions 更新记录。");
+}
+async function waitForPublishedData(triggeredAt){
+ const expected=Date.parse(triggeredAt)-10000,deadline=Date.now()+3*60*1000;
+ while(Date.now()<deadline){
+  try{
+   const response=await fetch("./data/latest.json?ts="+Date.now(),{cache:"no-store"});
+   if(response.ok){
+    const payload=await response.json(),published=Date.parse(payload.updated_at||"");
+    if(Number.isFinite(published)&&published>=expected)return;
+   }
+  }catch(e){}
+  updateMessage("抓取完成，正在等待 GitHub Pages 发布最新数据…");
+  await pause(4000);
+ }
+ throw Error("数据抓取已完成，但网页发布尚未同步。请稍等片刻后再点更新。");
+}
 async function refreshPageData(){
  const btn=byId("triggerUpdate");
  if(btn)btn.disabled=true;
- updateMessage("正在重新读取网站已发布的最新历史数据…");
  try{
+  await ensureTurnstileWidget();
+  const turnstileToken=window.turnstile.getResponse(turnstileWidgetId);
+  if(!turnstileToken)throw Error("请先完成上方 Cloudflare 安全验证，再点“更新全部数据”。");
+  updateMessage("正在启动后台完整数据更新…");
+  const accepted=await updateProxyJson("/trigger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turnstileToken})});
+  if(window.turnstile)window.turnstile.reset(turnstileWidgetId);
+  if(!accepted.accepted)throw Error("后台没有接受更新请求");
+  const triggeredAt=accepted.triggered_at||new Date().toISOString();
+  await waitForUpdateRun(triggeredAt);
+  await waitForPublishedData(triggeredAt);
   await Promise.all([loadFundamentals(),load()]);
-  updateMessage("读取完成。页面已刷新到仓库当前发布的数据；实际最新交易日请以上方行情日期及各产业指标发布日期为准。后台数据由每日自动任务更新。");
+  updateMessage("全部数据已更新并重新加载。"+(byId("updated")?.textContent||"")+"；实际合约日期："+(byId("mainContractDate")?.textContent||"请核对页面日期"));
  }catch(e){
-  updateMessage("读取失败："+String(e.message||e)+"。请稍后重试。");
+  updateMessage("更新失败："+String(e.message||e));
  }finally{
   if(btn)btn.disabled=false;
  }
 }
 const updateBtn=byId("triggerUpdate");
 if(updateBtn)updateBtn.addEventListener("click",refreshPageData);
+if(!UPDATE_PROXY_URL||!TURNSTILE_SITE_KEY)updateMessage("手动更新尚未启用：请先按仓库 worker/README.md 部署 Cloudflare Worker 并填写公开配置。");
+else ensureTurnstileWidget().catch(e=>updateMessage("安全验证未就绪："+String(e.message||e)));
 
 async function loadFundamentals(){
  try{
