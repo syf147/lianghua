@@ -1,8 +1,8 @@
 {
   "source": "新浪财经 LH0 生猪主力连续（日线）；由 AKShare 获取",
-  "updated_at": "2026-12-13T18:18:33+08:00",
+  "updated_at": "2026-12-14T18:53:28+08:00",
   "last_trade_date": "20261211",
-  "requested_through": "20261212",
+  "requested_through": "20261213",
   "status": "ok",
   "message": "数据源当前最新交易日早于昨日（可能为周末、节假日或尚未发布）。",
   "rows": [
