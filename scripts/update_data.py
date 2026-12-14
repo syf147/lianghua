@@ -3,7 +3,7 @@ import math
 import re
 import html
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -18,7 +18,9 @@ HISTORY = DATA / "history.json"
 POSITIONS = DATA / "positions.json"
 TZ = ZoneInfo("Asia/Shanghai")
 now = datetime.now(TZ)
-end_day = (now.date() - timedelta(days=1)).strftime("%Y%m%d")
+# The workflow runs after the DCE day session. Request today's bar; if the source
+# has not published it yet, the merge below keeps the last valid trading day.
+end_day = now.date().strftime("%Y%m%d")
 start_day = "20180101"
 
 
@@ -91,9 +93,9 @@ latest_date = rows[-1]["date"]
 if latest_date < end_day:
     # This is normal on weekends/holidays or when the exchange has not published
     # the prior session yet. Keep the last valid exchange trading date.
-    note = "数据源当前最新交易日早于昨日（可能为周末、节假日或尚未发布）。"
+    note = f"数据源最新交易日为 {latest_date}；请求日期为 {end_day}，可能遇到周末、节假日或数据尚未发布。"
 else:
-    note = "已获取截至最近一个完整交易日的行情。"
+    note = f"已获取截至 {latest_date} 的最近有效交易日行情。"
 
 payload = {
     "source": "新浪财经 LH0 生猪主力连续（日线）；由 AKShare 获取",
