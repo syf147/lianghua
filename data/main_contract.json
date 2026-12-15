@@ -1,6 +1,6 @@
 {
   "source": "新浪财经 LH 全部可交易合约快照 + 单合约历史日线",
-  "updated_at": "2026-12-14T19:18:05+08:00",
+  "updated_at": "2026-12-15T13:26:19+08:00",
   "status": "ok",
   "message": "已按可交易合约持仓量识别当前主力，并获取该实际交割合约历史日线。",
   "trade_date": "20261214",
@@ -1772,62 +1772,62 @@
     {
       "contract": "LH2703",
       "price": 8965.0,
-      "open": 9110.0,
-      "high": 9160.0,
-      "low": 8955.0,
-      "volume": 196848,
-      "hold": 334812,
+      "open": 8935.0,
+      "high": 8985.0,
+      "low": 8890.0,
+      "volume": 82109,
+      "hold": 331472,
       "change_pct": -0.0060976
     },
     {
       "contract": "LH2705",
-      "price": 10015.0,
-      "open": 10205.0,
-      "high": 10250.0,
-      "low": 10000.0,
-      "volume": 28793,
-      "hold": 94092,
-      "change_pct": -0.0093966
+      "price": 10025.0,
+      "open": 10000.0,
+      "high": 10070.0,
+      "low": 9960.0,
+      "volume": 12762,
+      "hold": 94024,
+      "change_pct": -0.0074257
     },
     {
       "contract": "LH2707",
-      "price": 11375.0,
-      "open": 11510.0,
-      "high": 11535.0,
-      "low": 11350.0,
-      "volume": 8754,
-      "hold": 56142,
-      "change_pct": -0.0039405
+      "price": 11385.0,
+      "open": 11360.0,
+      "high": 11420.0,
+      "low": 11295.0,
+      "volume": 3990,
+      "hold": 55943,
+      "change_pct": -0.0030648
     },
     {
       "contract": "LH2701",
-      "price": 9155.0,
-      "open": 9500.0,
-      "high": 9520.0,
-      "low": 9150.0,
-      "volume": 48674,
-      "hold": 48900,
-      "change_pct": -0.0155914
+      "price": 9175.0,
+      "open": 9150.0,
+      "high": 9200.0,
+      "low": 9080.0,
+      "volume": 15108,
+      "hold": 47452,
+      "change_pct": -0.0134409
     },
     {
       "contract": "LH2709",
       "price": 12500.0,
-      "open": 12645.0,
-      "high": 12645.0,
-      "low": 12485.0,
-      "volume": 4865,
-      "hold": 44023,
-      "change_pct": -0.0011986
+      "open": 12490.0,
+      "high": 12555.0,
+      "low": 12430.0,
+      "volume": 3039,
+      "hold": 44090,
+      "change_pct": -0.0035871
     },
     {
       "contract": "LH2711",
-      "price": 12780.0,
-      "open": 12880.0,
-      "high": 12905.0,
-      "low": 12770.0,
-      "volume": 2490,
-      "hold": 14066,
-      "change_pct": -0.0011723
+      "price": 12805.0,
+      "open": 12770.0,
+      "high": 12830.0,
+      "low": 12735.0,
+      "volume": 1237,
+      "hold": 14317,
+      "change_pct": -0.0023374
     }
   ],
   "contract_histories": {
@@ -6514,13 +6514,13 @@
   "basis": {
     "status": "ok",
     "trade_date": "20261214",
-    "spot_yuan_per_ton": 9650.0,
+    "spot_yuan_per_ton": 9870.0,
     "future_close_yuan_per_ton": 8965.0,
-    "current_basis_yuan_per_ton": 685.0,
+    "current_basis_yuan_per_ton": 905.0,
     "expected_basis_20d_median_yuan_per_ton": 405.0,
-    "fair_future_yuan_per_ton": 9245.0,
-    "valuation_gap_yuan_per_ton": -280.0,
-    "basis_zscore_20d": 1.179,
+    "fair_future_yuan_per_ton": 9465.0,
+    "valuation_gap_yuan_per_ton": -500.0,
+    "basis_zscore_20d": 1.95,
     "matched_days": 176,
     "method": "全国外三元日度参考价（元/公斤×1000）与当前主力实际合约日线按日期匹配；预期基差取最近20个匹配交易日基差中位数。",
     "warning": "全国外三元价格不是指定交割地交割品现货价；该估值是行业参考，不可替代交割地区基差。"
