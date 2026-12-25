@@ -1,10 +1,10 @@
 {
   "source": "新浪财经 LH0 生猪主力连续（日线）；由 AKShare 获取",
-  "updated_at": "2026-12-24T23:48:09+08:00",
-  "last_trade_date": "20261224",
-  "requested_through": "20261224",
+  "updated_at": "2026-12-25T23:53:05+08:00",
+  "last_trade_date": "20261225",
+  "requested_through": "20261225",
   "status": "ok",
-  "message": "已获取截至 20261224 的最近有效交易日行情。",
+  "message": "已获取截至 20261225 的最近有效交易日行情。",
   "rows": [
     {
       "date": "20210108",
@@ -14455,6 +14455,16 @@
       "volume": 182428,
       "hold": 372912,
       "settle": 8675.0
+    },
+    {
+      "date": "20261225",
+      "open": 8600.0,
+      "high": 8625.0,
+      "low": 8530.0,
+      "close": 8535.0,
+      "volume": 160070,
+      "hold": 384625,
+      "settle": 8575.0
     }
   ]
 }
