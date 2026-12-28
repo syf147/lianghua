@@ -1,9 +1,9 @@
 {
   "source": "新浪财经 LH 全部可交易合约快照 + 单合约历史日线",
-  "updated_at": "2026-12-27T23:30:27+08:00",
+  "updated_at": "2026-12-29T03:17:52+08:00",
   "status": "ok",
   "message": "已按可交易合约持仓量识别当前主力，并获取该实际交割合约历史日线。",
-  "trade_date": "20261225",
+  "trade_date": "20261228",
   "main_contract": "LH2703",
   "selection_method": "可交易合约中持仓量最大；持仓量缺失时按成交量排序",
   "rows": [
@@ -1856,68 +1856,78 @@
       "volume": 160070,
       "hold": 384625,
       "settle": 8575.0
+    },
+    {
+      "date": "20261228",
+      "open": 8540.0,
+      "high": 8570.0,
+      "low": 8385.0,
+      "close": 8410.0,
+      "volume": 203787,
+      "hold": 386851,
+      "settle": 8470.0
     }
   ],
   "contracts": [
     {
       "contract": "LH2703",
-      "price": 8535.0,
-      "open": 8600.0,
-      "high": 8625.0,
-      "low": 8530.0,
-      "volume": 160070,
-      "hold": 384625,
-      "change_pct": -0.0161383
+      "price": 8410.0,
+      "open": 8540.0,
+      "high": 8570.0,
+      "low": 8385.0,
+      "volume": 203787,
+      "hold": 386851,
+      "change_pct": -0.019242
     },
     {
       "contract": "LH2705",
-      "price": 9430.0,
-      "open": 9500.0,
-      "high": 9545.0,
-      "low": 9415.0,
-      "volume": 41105,
-      "hold": 117241,
-      "change_pct": -0.0207684
+      "price": 9305.0,
+      "open": 9430.0,
+      "high": 9490.0,
+      "low": 9230.0,
+      "volume": 58661,
+      "hold": 118520,
+      "change_pct": -0.0169044
     },
     {
       "contract": "LH2707",
-      "price": 10765.0,
-      "open": 10815.0,
-      "high": 10860.0,
-      "low": 10710.0,
-      "volume": 12408,
-      "hold": 59310,
-      "change_pct": -0.0159963
+      "price": 10600.0,
+      "open": 10715.0,
+      "high": 10825.0,
+      "low": 10520.0,
+      "volume": 22556,
+      "hold": 61363,
+      "change_pct": -0.0162413
     },
     {
       "contract": "LH2709",
-      "price": 11905.0,
-      "open": 11940.0,
-      "high": 11975.0,
-      "low": 11850.0,
-      "volume": 7523,
-      "hold": 49627,
-      "change_pct": -0.0116231
+      "price": 11740.0,
+      "open": 11855.0,
+      "high": 11940.0,
+      "low": 11635.0,
+      "volume": 15536,
+      "hold": 51443,
+      "change_pct": -0.0142737
     },
     {
       "contract": "LH2711",
-      "price": 12300.0,
-      "open": 12300.0,
-      "high": 12335.0,
-      "low": 12205.0,
-      "volume": 4178,
-      "hold": 25085,
-      "change_pct": -0.0060606
+      "price": 12170.0,
+      "open": 12275.0,
+      "high": 12305.0,
+      "low": 12045.0,
+      "volume": 6397,
+      "hold": 26181,
+      "change_pct": -0.008554
     },
     {
       "contract": "LH2701",
-      "price": 8605.0,
-      "open": 8805.0,
-      "high": 8815.0,
-      "low": 8545.0,
-      "volume": 12320,
-      "hold": 21395,
-      "change_pct": -0.0249292
+      "price": 8245.0,
+      "open": 8635.0,
+      "high": 8640.0,
+      "low": 8230.0,
+      "volume": 19020,
+      "hold": 16963,
+      "change_pct": -0.0506621
     }
   ],
   "contract_histories": {
@@ -2805,6 +2815,10 @@
       {
         "date": "20261225",
         "close": 8605.0
+      },
+      {
+        "date": "20261228",
+        "close": 8245.0
       }
     ],
     "LH2703": [
@@ -3547,6 +3561,10 @@
       {
         "date": "20261225",
         "close": 8535.0
+      },
+      {
+        "date": "20261228",
+        "close": 8410.0
       }
     ],
     "LH2705": [
@@ -4133,6 +4151,10 @@
       {
         "date": "20261225",
         "close": 9430.0
+      },
+      {
+        "date": "20261228",
+        "close": 9305.0
       }
     ],
     "LH2707": [
@@ -4543,6 +4565,10 @@
       {
         "date": "20261225",
         "close": 10765.0
+      },
+      {
+        "date": "20261228",
+        "close": 10600.0
       }
     ],
     "LH2709": [
@@ -4785,6 +4811,10 @@
       {
         "date": "20261225",
         "close": 11905.0
+      },
+      {
+        "date": "20261228",
+        "close": 11740.0
       }
     ],
     "LH2711": [
@@ -4875,6 +4905,10 @@
       {
         "date": "20261225",
         "close": 12300.0
+      },
+      {
+        "date": "20261228",
+        "close": 12170.0
       }
     ]
   },
@@ -4883,10 +4917,10 @@
       "near": "LH2701",
       "far": "LH2703",
       "convention": "远月-近月",
-      "latest_date": "20261225",
-      "latest_spread": -70.0,
-      "historical_percentile": 96.2,
-      "matched_days": 185,
+      "latest_date": "20261228",
+      "latest_spread": 165.0,
+      "historical_percentile": 100.0,
+      "matched_days": 186,
       "rows": [
         {
           "date": "20260327",
@@ -5627,6 +5661,10 @@
         {
           "date": "20261225",
           "spread": -70.0
+        },
+        {
+          "date": "20261228",
+          "spread": 165.0
         }
       ]
     },
@@ -5634,10 +5672,10 @@
       "near": "LH2703",
       "far": "LH2705",
       "convention": "远月-近月",
-      "latest_date": "20261225",
+      "latest_date": "20261228",
       "latest_spread": 895.0,
-      "historical_percentile": 30.8,
-      "matched_days": 146,
+      "historical_percentile": 31.3,
+      "matched_days": 147,
       "rows": [
         {
           "date": "20260527",
@@ -6222,6 +6260,10 @@
         {
           "date": "20261225",
           "spread": 895.0
+        },
+        {
+          "date": "20261228",
+          "spread": 895.0
         }
       ]
     },
@@ -6229,10 +6271,10 @@
       "near": "LH2705",
       "far": "LH2707",
       "convention": "远月-近月",
-      "latest_date": "20261225",
-      "latest_spread": 1335.0,
-      "historical_percentile": 94.1,
-      "matched_days": 102,
+      "latest_date": "20261228",
+      "latest_spread": 1295.0,
+      "historical_percentile": 87.4,
+      "matched_days": 103,
       "rows": [
         {
           "date": "20260729",
@@ -6641,6 +6683,10 @@
         {
           "date": "20261225",
           "spread": 1335.0
+        },
+        {
+          "date": "20261228",
+          "spread": 1295.0
         }
       ]
     },
@@ -6648,10 +6694,10 @@
       "near": "LH2707",
       "far": "LH2709",
       "convention": "远月-近月",
-      "latest_date": "20261225",
+      "latest_date": "20261228",
       "latest_spread": 1140.0,
-      "historical_percentile": 86.7,
-      "matched_days": 60,
+      "historical_percentile": 86.9,
+      "matched_days": 61,
       "rows": [
         {
           "date": "20260928",
@@ -6892,6 +6938,10 @@
         {
           "date": "20261225",
           "spread": 1140.0
+        },
+        {
+          "date": "20261228",
+          "spread": 1140.0
         }
       ]
     },
@@ -6899,10 +6949,10 @@
       "near": "LH2709",
       "far": "LH2711",
       "convention": "远月-近月",
-      "latest_date": "20261225",
-      "latest_spread": 395.0,
+      "latest_date": "20261228",
+      "latest_spread": 430.0,
       "historical_percentile": 100.0,
-      "matched_days": 22,
+      "matched_days": 23,
       "rows": [
         {
           "date": "20261126",
@@ -6991,6 +7041,10 @@
         {
           "date": "20261225",
           "spread": 395.0
+        },
+        {
+          "date": "20261228",
+          "spread": 430.0
         }
       ]
     }
@@ -6999,15 +7053,15 @@
   "switch_history": [],
   "basis": {
     "status": "ok",
-    "trade_date": "20261225",
-    "spot_yuan_per_ton": 9950.0,
-    "future_close_yuan_per_ton": 8535.0,
-    "current_basis_yuan_per_ton": 1415.0,
-    "expected_basis_20d_median_yuan_per_ton": 712.5,
-    "fair_future_yuan_per_ton": 9237.5,
-    "valuation_gap_yuan_per_ton": -702.5,
-    "basis_zscore_20d": 2.128,
-    "matched_days": 185,
+    "trade_date": "20261228",
+    "spot_yuan_per_ton": 9620.0,
+    "future_close_yuan_per_ton": 8410.0,
+    "current_basis_yuan_per_ton": 1210.0,
+    "expected_basis_20d_median_yuan_per_ton": 835.0,
+    "fair_future_yuan_per_ton": 8785.0,
+    "valuation_gap_yuan_per_ton": -375.0,
+    "basis_zscore_20d": 1.16,
+    "matched_days": 186,
     "method": "全国外三元日度参考价（元/公斤×1000）与当前主力实际合约日线按日期匹配；预期基差取最近20个匹配交易日基差中位数。",
     "warning": "全国外三元价格不是指定交割地交割品现货价；该估值是行业参考，不可替代交割地区基差。"
   }
