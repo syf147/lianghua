@@ -1,16 +1,16 @@
 {
   "source": "AKShare hog spot/cost/supply endpoints; supplemental market index",
-  "updated_at": "2026-12-29T03:17:52+08:00",
+  "updated_at": "2026-12-30T00:40:32+08:00",
   "status": "partial",
   "spot": {
     "status": "ok",
     "source": "正大猪博士全国基准行情（第三方日度参考）",
-    "latest_date": "2026-12-29",
-    "latest_yuan_per_kg": 9.69,
-    "latest_yuan_per_ton": 9690.0,
+    "latest_date": "2026-12-30",
+    "latest_yuan_per_kg": 9.58,
+    "latest_yuan_per_ton": 9580.0,
     "mean_7d_yuan_per_ton": null,
     "median_7d_yuan_per_ton": null,
-    "last_checked_at": "2026-12-29T03:17:52+08:00",
+    "last_checked_at": "2026-12-30T00:40:32+08:00",
     "note": "第三方全国基准日度参考价，非指定交割地区交割品现货报价；地区、品级与交割标准存在差异。"
   },
   "series": {
@@ -20,24 +20,20 @@
       "units": {
         "value": "元/吨"
       },
-      "latest_date": "2026-12-29",
-      "previous_date": "2026-12-28",
+      "latest_date": "2026-12-30",
+      "previous_date": "2026-12-29",
       "latest": {
-        "date": "2026-12-29",
+        "date": "2026-12-30",
         "value": 2167.0
       },
       "changes": {
         "value": {
-          "previous_value": 2281.0,
-          "change": -114.0,
-          "change_pct": -4.9978
+          "previous_value": 2301.0,
+          "change": -134.0,
+          "change_pct": -5.8236
         }
       },
       "rows": [
-        {
-          "date": "2025-12-30",
-          "value": 2337
-        },
         {
           "date": "2025-12-31",
           "value": 2358
@@ -1492,10 +1488,14 @@
         },
         {
           "date": "2026-12-29",
+          "value": 2301
+        },
+        {
+          "date": "2026-12-30",
           "value": 2167.0
         }
       ],
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "成本-豆粕": {
       "status": "ok",
@@ -1503,24 +1503,20 @@
       "units": {
         "value": "元/吨"
       },
-      "latest_date": "2026-12-29",
-      "previous_date": "2026-12-28",
+      "latest_date": "2026-12-30",
+      "previous_date": "2026-12-29",
       "latest": {
-        "date": "2026-12-29",
-        "value": 3275.0
+        "date": "2026-12-30",
+        "value": 3238.0
       },
       "changes": {
         "value": {
-          "previous_value": 2994.0,
-          "change": 281.0,
-          "change_pct": 9.3854
+          "previous_value": 2992.0,
+          "change": 246.0,
+          "change_pct": 8.2219
         }
       },
       "rows": [
-        {
-          "date": "2025-12-30",
-          "value": 3050
-        },
         {
           "date": "2025-12-31",
           "value": 3052
@@ -2975,10 +2971,14 @@
         },
         {
           "date": "2026-12-29",
-          "value": 3275.0
+          "value": 2992
+        },
+        {
+          "date": "2026-12-30",
+          "value": 3238.0
         }
       ],
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "成本-仔猪价格": {
       "status": "stale",
@@ -4463,7 +4463,7 @@
         }
       ],
       "source": "AKShare futures_hog_cost（第三方产业数据接口；原始发布日期见本行）",
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "供需-猪粮比价": {
       "status": "ok",
@@ -4471,17 +4471,17 @@
       "units": {
         "value": "倍"
       },
-      "latest_date": "2026-12-29",
-      "previous_date": "2026-12-27",
+      "latest_date": "2026-12-30",
+      "previous_date": "2026-12-29",
       "latest": {
-        "date": "2026-12-29",
-        "value": 4.47
+        "date": "2026-12-30",
+        "value": 4.42
       },
       "changes": {
         "value": {
-          "previous_value": 4.48,
-          "change": -0.01,
-          "change_pct": -0.2232
+          "previous_value": 4.47,
+          "change": -0.05,
+          "change_pct": -1.1186
         }
       },
       "rows": [
@@ -5800,9 +5800,13 @@
         {
           "date": "2026-12-29",
           "value": 4.47
+        },
+        {
+          "date": "2026-12-30",
+          "value": 4.42
         }
       ],
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "供需-生猪产能": {
       "status": "ok",
@@ -5997,7 +6001,7 @@
         }
       ],
       "source": "国家统计局2026年前三季度畜牧业生产数据（2026-10-20发布）",
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "供需-储备冻猪肉": {
       "status": "stale",
@@ -6534,7 +6538,7 @@
         }
       ],
       "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）",
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "行情宝生猪市场价格指数": {
       "status": "ok",
@@ -10251,7 +10255,7 @@
         }
       ],
       "source": "AKShare futures_hog_spot_price（行情宝周度指标）",
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     },
     "外三元生猪价格": {
       "status": "ok",
@@ -10259,24 +10263,20 @@
       "units": {
         "value": "元/公斤"
       },
-      "latest_date": "2026-12-29",
-      "previous_date": "2026-12-28",
+      "latest_date": "2026-12-30",
+      "previous_date": "2026-12-29",
       "latest": {
-        "date": "2026-12-29",
-        "value": 9.69
+        "date": "2026-12-30",
+        "value": 9.58
       },
       "changes": {
         "value": {
-          "previous_value": 9.62,
-          "change": 0.07,
-          "change_pct": 0.7277
+          "previous_value": 9.59,
+          "change": -0.01,
+          "change_pct": -0.1043
         }
       },
       "rows": [
-        {
-          "date": "2025-12-30",
-          "value": 12.31
-        },
         {
           "date": "2025-12-31",
           "value": 12.4
@@ -11731,13 +11731,17 @@
         },
         {
           "date": "2026-12-29",
-          "value": 9.69
+          "value": 9.59
+        },
+        {
+          "date": "2026-12-30",
+          "value": 9.58
         }
       ],
-      "last_checked_at": "2026-12-29T03:17:52+08:00"
+      "last_checked_at": "2026-12-30T00:40:32+08:00"
     }
   },
-  "last_checked_at": "2026-12-29T03:17:52+08:00",
+  "last_checked_at": "2026-12-30T00:40:32+08:00",
   "fetch_status": {
     "spot": {
       "checked_at": "2026-12-16T11:50:16+08:00",
@@ -11745,42 +11749,42 @@
       "error": "HTTPSConnectionPool(host='xt.yangzhu.vip', port=443): Read timed out. (read timeout=10)"
     },
     "成本-玉米": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-豆粕": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "成本-仔猪价格": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "stale",
       "source": "AKShare futures_hog_cost（第三方产业数据接口；原始发布日期见本行）"
     },
     "供需-猪粮比价": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     },
     "供需-生猪产能": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "ok",
       "source": "国家统计局2026年前三季度畜牧业生产数据（2026-10-20发布）"
     },
     "供需-储备冻猪肉": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "stale",
       "source": "AKShare futures_hog_supply（第三方产业数据接口；原始发布日期见本行）"
     },
     "行情宝生猪市场价格指数": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "ok",
       "source": "AKShare futures_hog_spot_price（行情宝周度指标）"
     },
     "外三元生猪价格": {
-      "checked_at": "2026-12-29T03:17:52+08:00",
+      "checked_at": "2026-12-30T00:40:32+08:00",
       "status": "ok",
       "source": "正大猪博士全国基准行情（第三方日度参考）"
     }
